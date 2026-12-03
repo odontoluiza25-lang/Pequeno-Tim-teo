@@ -1,0 +1,41 @@
+name: Gerar APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Fazer checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Extrair pacote da aplicação
+        run: unzip -o timoteo-app-v9-pronto.zip -d projeto_apk
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Compilar APK de debug
+        run: |
+          cd projeto_apk
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Guardar APK como artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pequeno-timoteo-apk
+          path: projeto_apk/app/build/outputs/apk/debug/*.apk

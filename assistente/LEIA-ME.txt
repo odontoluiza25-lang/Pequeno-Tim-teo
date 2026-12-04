@@ -1,0 +1,46 @@
+PEQUENO TIMÓTEO v9 — AGORA É UM APLICATIVO
+
+O QUE MUDOU
+  - Não precisa mais de Termux nem de Chrome. O Timóteo vira um app com ícone próprio.
+  - Todos os níveis usam o Gemini (plano grátis):
+      Rápido ... o modelo mais leve e rápido (Flash-Lite)
+      Médio .... o modelo inteligente do dia a dia (Flash)
+      Alto ..... o mais inteligente que a sua chave liberar (Pro; se não estiver liberado, usa o Flash)
+    Os nomes são descobertos sozinhos na lista do próprio Google, então quando sair modelo novo ele entra.
+  - Imagens: tenta primeiro os modelos de imagem do Gemini, do mais avançado para o mais simples.
+    Se a sua chave não tiver um deles no grátis, ele pula para o próximo e, por último, para o Pollinations.
+  - As chaves ficam dentro do app, em Configurações:
+      Chave do Gemini ........ seção "Chaves e cérebro"
+      Chave do Fish Audio .... seção "Voz"
+    Elas não ficam no código, então não vão para o APK nem para o GitHub.
+  - O ID da voz já vem preenchido (é o mesmo do voz_id.txt).
+
+COMO CONFERIR A CHAVE DO GEMINI
+  Depois de salvar, abra no app a página /gemini (ou peça ao Timóteo). Ela mostra quais modelos
+  a sua chave enxerga, a ordem de cada nível e se o teste funcionou.
+  Observação: as chaves do Google AI Studio costumam começar com "AIza". Se a sua começar diferente
+  e o teste falhar, crie uma chave nova em aistudio.google.com/apikey.
+
+COMO GERAR O APK (pelo GitHub)
+  1. Crie uma conta no GitHub (github.com).
+  2. Crie um repositório PÚBLICO (ex.: pequeno-timoteo). Ele precisa ser público para o link
+     de download funcionar para outras pessoas sem login. Não tem nenhuma chave dentro do projeto.
+  3. Envie para o repositório a pasta inteira do projeto (android, assistente e .github).
+     O jeito mais fácil é pelo GitHub Desktop, no computador.
+  4. Aba "Actions" > "Gerar APK" > "Run workflow". Espere de 10 a 15 minutos.
+  5. Pronto. O link fixo de download é:
+     https://github.com/SEU-USUARIO/pequeno-timoteo/releases/latest/download/PequenoTimoteo.apk
+     Mande esse link para quem quiser. Cada execução do workflow troca pelo APK mais recente.
+  6. No Android, abra o link, baixe e instale. Se o celular pedir, permita instalar de fontes desconhecidas.
+
+COMO GERAR NO PC (Android Studio)
+  Abra a pasta android no Android Studio e use Build > Build APK(s).
+  O próprio build copia a pasta assistente para dentro do projeto.
+
+PARA TESTAR NO PC, SEM O APP
+  Dentro da pasta assistente: python3 servidor.py   e abra http://127.0.0.1:5000
+  (Nesse modo, as chaves ficam nos arquivos gemini_key.txt e fishkey.txt, como antes.)
+
+ONDE FICAM OS DADOS NO CELULAR
+  Conversas, memória, imagens e arquivos criados ficam na pasta interna do app.
+  Arquivos criados e imagens baixadas com o botão Baixar vão para a pasta Downloads.

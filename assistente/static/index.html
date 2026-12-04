@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" id="metaTema" content="#14120E">
+<title>Pequeno Timóteo</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+  /* Cal Sans: o servidor baixa o arquivo uma vez (static/fonts); enquanto isso vem do CDN */
+  @font-face {
+    font-family: "Cal Sans"; font-weight: 400; font-style: normal; font-display: swap;
+    src: url(/fonts/cal-sans.woff2) format("woff2"),
+         url(https://cdn.jsdelivr.net/fontsource/fonts/cal-sans@5.3.0/latin-400-normal.woff2) format("woff2");
+  }
+  :root {
+    --fundo: #FBFAF5; --papel: #F2EFE4; --cartao: #FFFFFF; --tinta: #17140F; --texto: #17140F;
+    --suave: #6A6455; --ponto: #D9D3BF; --sombra: #17140F; --cor: #FFC933; --erro: #B3321F; --fs: 17px;
+  }
+  html[data-tema="escuro"] {
+    --fundo: #14120E; --papel: #1C1913; --cartao: #231F18; --tinta: #F3EFE3; --texto: #F3EFE3;
+    --suave: #A39B88; --ponto: #342F22; --sombra: #000000; --erro: #FF8A78;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--fundo); color: var(--texto); height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+    font: 400 var(--fs)/1.45 "Cal Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-synthesis: none; letter-spacing: .012em;
+  }
+  button, input, select { font: inherit; color: inherit; letter-spacing: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--cor); outline-offset: 2px; }
+
+  /* topo */
+  header { display: flex; align-items: center; gap: 10px; padding: max(10px, env(safe-area-inset-top)) 14px 8px; }
+  h1 { margin: 0; font-size: 25px; font-weight: 400; display: flex; align-items: center; gap: 9px; }
+  #bolinha { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--tinta); background: #b9b3a2; }
+  #bolinha.on { background: #3DDC84; } #bolinha.off { background: #FF6B5E; }
+  .espaco { flex: 1; }
+  .icone-btn, .pilula {
+    min-width: 44px; height: 44px; border-radius: 14px; border: 2px solid var(--tinta); background: var(--cartao);
+    display: grid; place-items: center; box-shadow: 2px 2px 0 var(--sombra); padding: 0;
+  }
+  .pilula { font-size: 20px; }
+  .icone-btn:active, .pilula:active, .sug:active, #enviar:active { transform: translate(2px, 2px); box-shadow: none; }
+  .icone-btn svg { width: 22px; height: 22px; stroke: var(--tinta); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* palco do Timóteo */
+  .palco {
+    margin: 2px 14px 0; height: clamp(120px, 24dvh, 210px); border: 2px solid var(--tinta); border-radius: 22px;
+    background: radial-gradient(var(--ponto) 1.4px, transparent 1.7px) 0 0 / 18px 18px, var(--papel);
+    box-shadow: 4px 4px 0 var(--sombra); display: grid; place-items: center; overflow: hidden;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation; flex: none;
+  }
+  .corpo { height: 100%; aspect-ratio: 453 / 431; max-width: 100%; transform-origin: 50% 90%; }
+  .sprites { position: relative; width: 100%; height: 100%; transform-origin: 50% 100%; animation: respira 4.4s ease-in-out infinite; }
+  .sprites img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; pointer-events: none; -webkit-user-drag: none; }
+  .sprites img.on { opacity: 1; }
+  html[data-tema="escuro"] .sprites img { filter: invert(1); }
+  .fruta {
+    position: absolute; width: 20%; aspect-ratio: 1; left: 66%; top: 50%; opacity: 0; pointer-events: none; z-index: 2;
+    transition: left .55s ease, top .55s ease, transform .5s ease, opacity .25s;
+  }
+  .fruta.on { opacity: 1; }
+  .fruta svg { width: 100%; height: 100%; overflow: visible; fill: var(--cor); stroke: var(--tinta); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+  .fruta .linha { fill: none; } .fruta .cheio { fill: var(--tinta); }
+  @keyframes respira { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.014, 1.022); } }
+  @keyframes pula { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-11%); } 65% { transform: translateY(0) scale(1.03, .96); } }
+  @keyframes balanca { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+  @keyframes assente { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4%); } }
+  @keyframes espreguica { 0%, 100% { transform: scale(1); } 40%, 70% { transform: scale(.97, 1.06); } }
+  .corpo.pula { animation: pula .55s ease; } .corpo.balanca { animation: balanca .6s ease 2; }
+  .corpo.assente { animation: assente .4s ease 2; } .corpo.espreguica { animation: espreguica 1.8s ease; }
+
+  /* conversa */
+  #chat { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 14px 10px; display: flex; flex-direction: column; gap: 12px; overscroll-behavior: contain; }
+  .msg { display: flex; flex-direction: column; max-width: 88%; }
+  .msg.eu { align-self: flex-end; align-items: flex-end; } .msg.ele { align-self: flex-start; }
+  .balao { border: 2px solid var(--tinta); border-radius: 18px; padding: 10px 14px; box-shadow: 3px 3px 0 var(--sombra); overflow-wrap: anywhere; white-space: pre-wrap; }
+  .eu .balao { background: var(--cor); color: #17140F; border-bottom-right-radius: 6px; }
+  .ele .balao { background: var(--cartao); border-bottom-left-radius: 6px; }
+  .erro .balao { border-color: var(--erro); color: var(--erro); }
+  .balao b { font-weight: 400; background: linear-gradient(transparent 60%, color-mix(in srgb, var(--cor) 65%, transparent) 60%); }
+  .eu .balao b { background: none; text-decoration: underline; }
+  .balao code { font: 13px ui-monospace, Menlo, Consolas, monospace; background: var(--papel); padding: 1px 5px; border-radius: 6px; }
+  .eu .balao code { background: rgba(23, 20, 15, .12); }
+  .foto { display: block; max-width: 100%; max-height: 220px; border-radius: 12px; margin-top: 8px; border: 2px solid var(--tinta); }
+  .cod { position: relative; margin: 8px 0; white-space: normal; }
+  .cod pre { margin: 0; padding: 34px 12px 12px; background: #17140F; color: #F3EFE3; border-radius: 12px; overflow-x: auto; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre; }
+  .cod code { background: none; padding: 0; color: inherit; }
+  .copiar { position: absolute; top: 6px; right: 6px; border: 2px solid #F3EFE3; background: #17140F; color: #F3EFE3; border-radius: 10px; padding: 2px 10px; font-size: 13px; }
+  .fontes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; font-size: 13px; color: var(--suave); }
+  .fontes a { border: 2px solid var(--tinta); border-radius: 999px; padding: 1px 10px; color: var(--texto); text-decoration: none; background: var(--cartao); }
+  .pontinhos span { display: inline-block; width: 8px; height: 8px; margin: 0 2px; border-radius: 50%; background: var(--tinta); animation: pt 1.1s infinite; }
+  .pontinhos span:nth-child(2) { animation-delay: .15s; } .pontinhos span:nth-child(3) { animation-delay: .3s; }
+  @keyframes pt { 0%, 60%, 100% { transform: translateY(0); opacity: .35; } 30% { transform: translateY(-5px); opacity: 1; } }
+  .dica { margin-left: 8px; color: var(--suave); font-size: 14px; }
+
+  .boasvindas { margin: auto 0; padding: 6px 4px 18px; text-align: center; }
+  .boasvindas h2 { font-size: clamp(26px, 7.6vw, 34px); line-height: 1.1; font-weight: 400; margin: 0 0 8px; }
+  .boasvindas p { margin: 0 auto 18px; color: var(--suave); max-width: 32ch; }
+  .sugestoes { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; }
+  .sug { border: 2px solid var(--tinta); background: var(--cartao); border-radius: 999px; padding: 9px 15px; box-shadow: 2px 2px 0 var(--sombra); font-size: 15px; }
+
+  /* barra de digitar */
+  footer { padding: 8px 12px max(12px, env(safe-area-inset-bottom)); flex: none; }
+  #anexo { display: none; align-items: center; gap: 10px; margin: 0 4px 8px; }
+  #anexo.on { display: flex; }
+  #anexo img { height: 54px; border-radius: 10px; border: 2px solid var(--tinta); }
+  .barra { display: flex; gap: 8px; align-items: center; border: 2px solid var(--tinta); background: var(--cartao); border-radius: 999px; padding: 6px 6px 6px 8px; box-shadow: 3px 3px 0 var(--sombra); }
+  #entrada { flex: 1; min-width: 0; border: 0; background: none; outline: 0; font-size: 16px; padding: 8px 4px; }
+  .redondo { width: 40px; height: 40px; flex: none; border-radius: 50%; border: 2px solid var(--tinta); background: var(--papel); display: grid; place-items: center; font-size: 19px; padding: 0; }
+  .redondo.gravando { background: #FF6B5E; animation: pt 1s infinite; }
+  #enviar { height: 40px; flex: none; border-radius: 999px; border: 2px solid var(--tinta); background: var(--cor); color: #17140F; padding: 0 16px; }
+  #enviar:disabled { opacity: .5; }
+
+  #aviso { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: .25s; z-index: 50;
+           background: var(--tinta); color: var(--fundo); border-radius: 14px; padding: 10px 16px; max-width: 86vw; text-align: center; font-size: 15px; }
+  #aviso.on { opacity: 1; transform: translate(-50%, 0); }
+
+  /* menu lateral (conversas) */
+  #veu { position: fixed; inset: 0; background: rgba(0, 0, 0, .5); opacity: 0; pointer-events: none; transition: .25s; z-index: 20; }
+  #veu.on { opacity: 1; pointer-events: auto; }
+  #gaveta { position: fixed; top: 0; bottom: 0; left: 0; width: min(84vw, 340px); z-index: 21; background: var(--fundo); border-right: 2px solid var(--tinta);
+            transform: translateX(-102%); transition: transform .28s cubic-bezier(.2, .8, .2, 1); display: flex; flex-direction: column; padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); gap: 12px; }
+  #gaveta.on { transform: none; }
+  .gaveta-topo { display: flex; align-items: center; justify-content: space-between; }
+  .gaveta-topo h2 { margin: 0; font-size: 22px; font-weight: 400; }
+  .nova, .grande { width: 100%; border: 2px solid var(--tinta); border-radius: 14px; background: var(--cor); color: #17140F; padding: 12px; box-shadow: 3px 3px 0 var(--sombra); }
+  .grande { background: var(--cartao); color: var(--texto); }
+  .nova:active, .grande:active { transform: translate(2px, 2px); box-shadow: none; }
+  #lista { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .conv { display: flex; border: 2px solid var(--tinta); border-radius: 12px; background: var(--cartao); overflow: hidden; }
+  .conv.atual { background: var(--cor); color: #17140F; }
+  .conv .abrir { flex: 1; text-align: left; background: none; border: 0; padding: 10px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .conv .apagar { background: none; border: 0; padding: 0 14px; }
+  .vazio { color: var(--suave); text-align: center; padding: 20px 0; }
+
+  /* painel de configurações */
+  #config { position: fixed; inset: 0; z-index: 30; background: var(--fundo); display: flex; flex-direction: column; visibility: hidden;
+            transform: translateY(100%); transition: transform .34s cubic-bezier(.2, .8, .2, 1), visibility 0s .34s; }
+  #config.on { transform: none; visibility: visible; transition: transform .34s cubic-bezier(.2, .8, .2, 1); }
+  .cfg-topo { display: flex; align-items: center; justify-content: space-between; padding: max(12px, env(safe-area-inset-top)) 14px 10px; }
+  .cfg-topo h2 { margin: 0; font-size: 26px; font-weight: 400; }
+  .cfg-corpo { flex: 1; overflow-y: auto; padding: 4px 14px max(28px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; overscroll-behavior: contain; }
+  .cartao { border: 2px solid var(--tinta); border-radius: 20px; background: var(--cartao); padding: 14px; box-shadow: 4px 4px 0 var(--sombra); }
+  .cartao h3 { margin: 0 0 10px; font-size: 19px; font-weight: 400; }
+  .cartao .nota { margin: 8px 0 0; color: var(--suave); font-size: 14px; line-height: 1.35; }
+  .sobre-topo { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+  .sobre-topo .mini { width: 84px; height: 84px; flex: none; border: 2px solid var(--tinta); border-radius: 18px; background: radial-gradient(var(--ponto) 1.2px, transparent 1.5px) 0 0 / 14px 14px, var(--papel); display: grid; place-items: center; }
+  .mini img { width: 90%; }
+  html[data-tema="escuro"] .mini img, html[data-tema="escuro"] .chip img { filter: invert(1); }
+  html[data-tema="escuro"] .chip.on img { filter: none; }
+  .sobre-topo h3 { margin: 0 0 4px; font-size: 22px; } .sobre-topo p { margin: 0; color: var(--suave); font-size: 14px; line-height: 1.35; }
+  .ficha { margin: 0; display: flex; flex-direction: column; }
+  .ficha div { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-top: 2px dotted var(--ponto); font-size: 15px; }
+  .ficha dt { color: var(--suave); flex: none; } .ficha dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+  .rotulo { margin: 14px 0 6px; color: var(--suave); font-size: 14px; }
+  .seg { display: flex; border: 2px solid var(--tinta); border-radius: 14px; overflow: hidden; background: var(--cartao); }
+  .seg button { flex: 1; border: 0; background: none; padding: 10px 6px; font-size: 15px; }
+  .seg button + button { border-left: 2px solid var(--tinta); }
+  .seg button.on { background: var(--cor); color: #17140F; }
+  .cores { display: flex; gap: 12px; flex-wrap: wrap; }
+  .cor { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--tinta); box-shadow: 2px 2px 0 var(--sombra); padding: 0; }
+  .cor.on { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+  .chip { border: 2px solid var(--tinta); border-radius: 14px; background: var(--cartao); padding: 6px 4px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 14px; }
+  .chip img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+  .chip.on { background: var(--cor); color: #17140F; box-shadow: 3px 3px 0 var(--sombra); }
+  .opcao { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 10px 0; border-top: 2px dotted var(--ponto); }
+  .opcao:first-of-type { border-top: 0; }
+  .opcao small { display: block; color: var(--suave); font-size: 13px; line-height: 1.3; }
+  .opcao input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 50px; height: 30px; border: 2px solid var(--tinta); border-radius: 999px; background: var(--papel); position: relative; transition: .2s; margin: 0; }
+  .opcao input[type=checkbox]::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--tinta); transition: .2s; }
+  .opcao input[type=checkbox]:checked { background: var(--cor); } .opcao input[type=checkbox]:checked::after { transform: translateX(20px); background: #17140F; }
+  input[type=range] { width: 100%; accent-color: var(--tinta); height: 30px; }
+  .campo { width: 100%; border: 2px solid var(--tinta); border-radius: 12px; background: var(--papel); padding: 10px 12px; font-size: 16px; outline: 0; }
+  .linha-btns { display: flex; gap: 10px; margin-top: 10px; }
+  .linha-btns button, .brincar button { border: 2px solid var(--tinta); border-radius: 12px; background: var(--cartao); padding: 9px 12px; box-shadow: 2px 2px 0 var(--sombra); font-size: 15px; }
+  .linha-btns button { flex: 1; } .linha-btns .forte { background: var(--cor); color: #17140F; }
+  .linha-btns button:active, .brincar button:active { transform: translate(2px, 2px); box-shadow: none; }
+  .brincar { display: flex; flex-wrap: wrap; gap: 8px; }
+  #statusVoz { margin: 10px 0 0; padding: 10px 12px; border: 2px dashed var(--tinta); border-radius: 12px; font-size: 14px; line-height: 1.35; }
+  .perigo { border-color: var(--erro) !important; color: var(--erro) !important; }
+
+  /* modo chamada: Timóteo flutuando */
+  .icone-btn svg.barras { fill: var(--tinta); stroke: none; }
+  .barras rect { transform-box: fill-box; transform-origin: 50% 50%; }
+  #btnChamada.on { background: var(--cor); }
+  #btnChamada.on svg.barras { fill: #17140F; }
+  #btnChamada.on .barras rect, #flutua.ativo .barras rect { animation: barra .9s ease-in-out infinite; }
+  .barras rect:nth-child(2) { animation-delay: .15s !important; } .barras rect:nth-child(3) { animation-delay: .3s !important; }
+  @keyframes barra { 0%, 100% { transform: scaleY(.45); } 50% { transform: scaleY(1.12); } }
+  .palco.vazio::after { content: "Timóteo está flutuando 🎈"; color: var(--suave); font-size: 15px; }
+  #flutua {
+    position: fixed; left: 0; top: 0; z-index: 15; width: 184px; display: none; flex-direction: column; align-items: center; gap: 6px; padding: 8px 8px 10px;
+    border: 2px solid var(--tinta); border-radius: 24px; box-shadow: 4px 4px 0 var(--sombra);
+    background: radial-gradient(var(--ponto) 1.3px, transparent 1.6px) 0 0 / 16px 16px, var(--papel);
+    touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; transition: box-shadow .15s, transform .15s;
+  }
+  #flutua.on { display: flex; animation: aparece .35s cubic-bezier(.2, .9, .3, 1.3); }
+  #flutua.arrasta { cursor: grabbing; box-shadow: 9px 9px 0 var(--sombra); transform: scale(1.04) rotate(-1.5deg); }
+  @keyframes aparece { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+  #flutuaPalco { width: 100%; height: 138px; display: grid; place-items: center; }
+  #flutuaPalco .corpo { height: 100%; pointer-events: none; }
+  #flutuaStatus { display: flex; align-items: center; gap: 7px; font-size: 14px; text-align: center; line-height: 1.2; min-height: 20px; }
+  #flutuaStatus svg { width: 16px; height: 16px; flex: none; fill: var(--tinta); }
+  .flutua-btns { display: flex; gap: 8px; align-items: center; }
+  .flutua-btns button { height: 40px; border: 2px solid var(--tinta); border-radius: 999px; background: var(--cartao); box-shadow: 2px 2px 0 var(--sombra); font-size: 15px; padding: 0 14px; }
+  .flutua-btns button:active { transform: translate(2px, 2px); box-shadow: none; }
+  #chMudo { width: 44px; padding: 0; font-size: 18px; } #chMudo.mudo { background: var(--erro); color: #17140F; }
+  #chFim { background: #FF6B5E; color: #17140F; }
+
+  /* seletor de inteligência com nome, cartão do addon, botões de ação */
+  #btnNivel { font-size: 17px; padding: 0 12px; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+  #btnNivel .rot { font-size: 14px; }
+  @media (max-width: 400px) { #btnNivel .rot { display: none; } #btnNivel { padding: 0; } }
+  .addon-card { white-space: normal; min-width: min(300px, 76vw); }
+  .addon-card .tit { font-size: 17px; line-height: 1.25; }
+  .addon-card .barra { height: 14px; border: 2px solid var(--tinta); border-radius: 999px; background: var(--papel); overflow: hidden; margin: 10px 0 8px; }
+  .addon-card .barra i { display: block; height: 100%; width: 4%; background: var(--cor); transition: width .6s; }
+  .addon-card .log { font-size: 13.5px; color: var(--suave); line-height: 1.45; min-height: 58px; }
+  .addon-card .log div:last-child { color: var(--texto); }
+  .addon-card .log div:last-child::after { content: " …"; }
+  .addon-card .mini { margin-top: 8px; border: 2px solid var(--tinta); border-radius: 999px; background: var(--cartao); padding: 4px 14px; font-size: 14px; box-shadow: 2px 2px 0 var(--sombra); }
+  .baixar { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; border: 2px solid var(--tinta); border-radius: 14px; padding: 11px 16px; background: var(--cor); color: #17140F; text-decoration: none; box-shadow: 3px 3px 0 var(--sombra); font-size: 16px; align-self: flex-start; }
+  .baixar:active { transform: translate(2px, 2px); box-shadow: none; }
+  .baixar:disabled { opacity: .55; }
+  .lista-addons { display: flex; flex-direction: column; gap: 6px; }
+  .lista-addons a { display: flex; justify-content: space-between; gap: 10px; border: 2px solid var(--tinta); border-radius: 12px; padding: 8px 12px; color: var(--texto); text-decoration: none; background: var(--papel); font-size: 14px; overflow-wrap: anywhere; }
+  .lista-addons small { color: var(--suave); flex: none; }
+
+  /* v7: botão +, estúdio de imagens, arquivos */
+  .barra.criando { border-style: dashed; background: color-mix(in srgb, var(--cor) 18%, var(--cartao)); }
+  #btnFoto { transition: transform .2s, background .2s; } #btnFoto.aberto { transform: rotate(45deg); background: var(--cor); color: #17140F; }
+  footer { position: relative; }
+  #menuMais { position: absolute; left: 14px; bottom: calc(100% - 6px); z-index: 25; display: none; flex-direction: column; gap: 2px; padding: 6px; min-width: 248px;
+              border: 2px solid var(--tinta); border-radius: 20px; background: var(--cartao); box-shadow: 4px 4px 0 var(--sombra); transform-origin: 0 100%; }
+  #menuMais.on { display: flex; animation: aparece .22s cubic-bezier(.2, .9, .3, 1.2); }
+  #menuMais button { display: flex; align-items: center; gap: 12px; border: 0; background: none; text-align: left; padding: 10px 12px; border-radius: 14px; font-size: 16px; }
+  #menuMais button:active, #menuMais button.on { background: var(--cor); color: #17140F; }
+  #menuMais .ico { width: 34px; height: 34px; flex: none; display: grid; place-items: center; font-size: 19px; border: 2px solid var(--tinta); border-radius: 11px; background: var(--papel); }
+  #menuMais small { display: block; color: var(--suave); font-size: 12.5px; line-height: 1.2; }
+  #menuMais button:active small, #menuMais button.on small { color: #3b3320; }
+  #anexo .arq-chip { display: none; align-items: center; gap: 8px; border: 2px solid var(--tinta); border-radius: 12px; padding: 8px 12px; background: var(--cartao); font-size: 14px; max-width: 70vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+  #anexo.ehArq .arq-chip { display: block; } #anexo.ehArq #anexoImg { display: none; }
+  .balao .arq-chip { margin-top: 6px; font-size: 14px; background: rgba(23, 20, 15, .12); border-radius: 10px; padding: 4px 10px; display: inline-block; }
+
+  .img-card { min-width: min(300px, 76vw); white-space: normal; }
+  .tela-pintando { width: 100%; border: 2px solid var(--tinta); border-radius: 14px; display: grid; place-items: center; font-size: 42px; max-height: 46dvh; overflow: hidden;
+                   background: linear-gradient(110deg, var(--papel) 30%, color-mix(in srgb, var(--cor) 35%, var(--papel)) 50%, var(--papel) 70%) 0 0 / 220% 100%; animation: brilho 1.6s linear infinite; }
+  .tela-pintando span { animation: pula .9s ease-in-out infinite; }
+  @keyframes brilho { to { background-position: -220% 0; } }
+  .img-card .tit { margin-top: 10px; font-size: 16px; } .img-card .log { margin-top: 4px; color: var(--suave); font-size: 13.5px; min-height: 20px; }
+  .ig { margin-top: 8px; width: 100%; max-width: 420px; }
+  .ig img { display: block; width: 100%; max-height: 62dvh; object-fit: contain; border: 2px solid var(--tinta); border-radius: 18px; box-shadow: 4px 4px 0 var(--sombra); background: var(--papel); cursor: zoom-in; }
+  .ig-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .ig-acoes a, .ig-acoes button { border: 2px solid var(--tinta); border-radius: 12px; background: var(--cartao); color: var(--texto); padding: 8px 12px; font-size: 14.5px; text-decoration: none; box-shadow: 2px 2px 0 var(--sombra); }
+  .ig-acoes a { background: var(--cor); color: #17140F; } .ig-acoes a:active, .ig-acoes button:active { transform: translate(2px, 2px); box-shadow: none; }
+  #lightbox { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .92); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; }
+  #lightbox.on { display: flex; } #lightbox img { max-width: 100%; max-height: 80dvh; border-radius: 14px; object-fit: contain; }
+  #lightbox a { border: 2px solid #F3EFE3; color: #F3EFE3; border-radius: 12px; padding: 9px 18px; text-decoration: none; }
+  #veuEst { position: fixed; inset: 0; background: rgba(0, 0, 0, .5); opacity: 0; pointer-events: none; transition: .25s; z-index: 40; } #veuEst.on { opacity: 1; pointer-events: auto; }
+  #estudio { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-height: 90dvh; display: flex; flex-direction: column; background: var(--fundo); border-top: 2px solid var(--tinta);
+             border-radius: 26px 26px 0 0; transform: translateY(105%); visibility: hidden; transition: transform .32s cubic-bezier(.2, .8, .2, 1), visibility 0s .32s; }
+  #estudio.on { transform: none; visibility: visible; transition: transform .32s cubic-bezier(.2, .8, .2, 1); }
+  .est-topo { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 6px; } .est-topo h2 { margin: 0; font-size: 22px; font-weight: 400; }
+  .est-corpo { overflow-y: auto; padding: 0 16px max(18px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 4px; overscroll-behavior: contain; }
+  .est-corpo textarea { resize: none; line-height: 1.35; font-family: inherit; color: var(--texto); }
+  .ideias { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 2px; scrollbar-width: none; } .ideias::-webkit-scrollbar, .estilos::-webkit-scrollbar { display: none; }
+  .ideias button { flex: none; border: 2px dashed var(--tinta); border-radius: 999px; background: none; padding: 5px 12px; font-size: 13.5px; max-width: 78vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .estilos { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; }
+  .estilo { flex: none; width: 82px; border: 2px solid var(--tinta); border-radius: 16px; background: var(--cartao); padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12.5px; line-height: 1.15; text-align: center; }
+  .estilo i { font-style: normal; font-size: 26px; } .estilo.on { background: var(--cor); color: #17140F; box-shadow: 3px 3px 0 var(--sombra); }
+  #estCriar { margin-top: 14px; font-size: 18px; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <button class="icone-btn" id="abrirMenu" aria-label="Abrir conversas"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <h1><i id="bolinha" title="Conexão com o Timóteo"></i>Timóteo</h1>
+  <span class="espaco"></span>
+  <button class="pilula" id="btnNivel" aria-label="Qualidade das respostas">🧠</button>
+  <button class="icone-btn" id="btnChamada" aria-label="Modo chamada" aria-pressed="false" title="Modo chamada"><svg class="barras" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="8" width="3.6" height="8" rx="1.8"/><rect x="10.2" y="3.5" width="3.6" height="17" rx="1.8"/><rect x="17" y="7" width="3.6" height="10" rx="1.8"/></svg></button>
+  <button class="icone-btn" id="abrirConfig" aria-label="Configurações"><svg viewBox="0 0 24 24"><path d="M10.49 4.55 L10.78 1.87 L13.22 1.87 L13.51 4.55 L16.20 5.67 L18.30 3.98 L20.02 5.70 L18.33 7.80 L19.45 10.49 L22.13 10.78 L22.13 13.22 L19.45 13.51 L18.33 16.20 L20.02 18.30 L18.30 20.02 L16.20 18.33 L13.51 19.45 L13.22 22.13 L10.78 22.13 L10.49 19.45 L7.80 18.33 L5.70 20.02 L3.98 18.30 L5.67 16.20 L4.55 13.51 L1.87 13.22 L1.87 10.78 L4.55 10.49 L5.67 7.80 L3.98 5.70 L5.70 3.98 L7.80 5.67Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+</header>
+
+<section class="palco" id="palco" aria-label="Timóteo">
+  <div class="corpo" id="corpo"><div class="sprites" id="sprites"><div class="fruta" id="fruta"></div></div></div>
+</section>
+
+<main id="chat" aria-live="polite"></main>
+
+<footer>
+  <div id="anexo">
+    <img id="anexoImg" alt="Foto escolhida">
+    <div class="arq-chip" id="anexoNome"></div>
+    <button class="icone-btn" id="tirarAnexo" aria-label="Remover anexo"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div id="menuMais" role="menu" aria-label="Mais opções">
+    <button type="button" id="mnFoto" role="menuitem"><span class="ico">📷</span><span>Foto<small>Mandar uma imagem para ele ver</small></span></button>
+    <button type="button" id="mnArquivo" role="menuitem"><span class="ico">📎</span><span>Analisar arquivo<small>PDF, Word, Excel, texto, código, addon…</small></span></button>
+    <button type="button" id="mnImagem" role="menuitem"><span class="ico">🎨</span><span>Criar imagem<small>O Timóteo pinta para você</small></span></button>
+    <button type="button" id="mnCriar" role="menuitem"><span class="ico">📝</span><span>Criar arquivo<small>Documento, planilha, PDF, texto…</small></span></button>
+  </div>
+  <div class="barra" id="barraDigitar">
+    <button class="redondo" id="btnFoto" aria-label="Mais opções" aria-haspopup="menu">+</button>
+    <input id="entrada" type="text" placeholder="Fale com o Timóteo…" autocomplete="off" enterkeyhint="send">
+    <button class="redondo" id="btnMic" aria-label="Falar">🎤</button>
+    <button id="enviar">Enviar</button>
+  </div>
+  <input type="file" id="arquivo" accept="image/*" hidden>
+  <input type="file" id="arquivoDoc" hidden>
+</footer>
+
+<div id="flutua" role="dialog" aria-label="Chamada com o Timóteo">
+  <div id="flutuaPalco"></div>
+  <div id="flutuaStatus"><svg class="barras"  viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="8" width="3.6" height="8" rx="1.8"/><rect x="10.2" y="3.5" width="3.6" height="17" rx="1.8"/><rect x="17" y="7" width="3.6" height="10" rx="1.8"/></svg><span id="chTexto">Ligando…</span></div>
+  <div class="flutua-btns">
+    <button type="button" id="chMudo" aria-label="Silenciar microfone" title="Silenciar microfone">🎤</button>
+    <button type="button" id="chFim" aria-label="Encerrar chamada">Encerrar</button>
+  </div>
+</div>
+
+<div id="aviso" role="status"></div>
+<div id="lightbox"><img id="luzImg" alt="Imagem criada pelo Timóteo"><a id="luzBaixar" href="#" download>⬇ Baixar imagem</a></div>
+<div id="veuEst"></div>
+<aside id="estudio" role="dialog" aria-hidden="true" aria-label="Estúdio de imagens">
+  <div class="est-topo"><h2>🎨 Estúdio de imagens</h2>
+    <button class="icone-btn" id="fecharEstudio" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="est-corpo">
+    <label class="rotulo" for="estDesc" style="margin-top:6px">O que você quer ver?</label>
+    <textarea id="estDesc" class="campo" rows="3" maxlength="600" placeholder="Ex.: um dragão fofo lendo um livro numa biblioteca cheia de velas"></textarea>
+    <div class="ideias" id="estIdeias"></div>
+    <div class="rotulo">Estilo</div><div class="estilos" id="estEstilos"></div>
+    <div class="rotulo" style="margin-top:2px">Formato</div><div class="seg" id="estFormatos"></div>
+    <button type="button" class="nova" id="estCriar">🎨 Criar imagem</button>
+  </div>
+</aside>
+<div id="veu"></div>
+
+<aside id="gaveta" aria-label="Conversas">
+  <div class="gaveta-topo">
+    <h2>Conversas</h2>
+    <button class="icone-btn" id="fecharMenu" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <button class="nova" id="novaConversa">+ Nova conversa</button>
+  <div id="lista"></div>
+  <button class="grande" id="irConfig">Configurações do Timóteo</button>
+</aside>
+
+<aside id="config" role="dialog" aria-label="Configurações" aria-hidden="true">
+  <div class="cfg-topo">
+    <h2>Configurações</h2>
+    <button class="icone-btn" id="fecharConfig" aria-label="Fechar configurações"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="cfg-corpo">
+    <section class="cartao">
+      <div class="sobre-topo">
+        <div class="mini"><img id="miniSprite" alt=""></div>
+        <div><h3>Pequeno Timóteo</h3><p>Um assistente de bolso que mora no seu celular: conversa, ajuda a programar, enxerga fotos e pesquisa na internet.</p></div>
+      </div>
+      <dl class="ficha" id="ficha"></dl>
+    </section>
+
+    <section class="cartao">
+      <h3>Aparência</h3>
+      <div class="rotulo" style="margin-top:0">Tema</div><div class="seg" id="segTema"></div>
+      <div class="rotulo">Cor de destaque</div><div class="cores" id="cores"></div>
+      <div class="rotulo">Tamanho da letra</div><div class="seg" id="segFonte"></div>
+      <div class="rotulo">Skin do Timóteo</div><div class="chips" id="chips"></div>
+    </section>
+
+    <section class="cartao">
+      <h3>Inteligência</h3>
+      <div class="seg" id="niveis"></div>
+      <p class="nota" id="nivelDesc"></p>
+      <label class="opcao" style="margin-top:8px"><span>Pesquisar na internet<small>Quando a pergunta pedir dados ou análise (só nos níveis Médio e Alto).</small></span><input type="checkbox" id="optPesquisa"></label>
+    </section>
+
+    <section class="cartao">
+      <h3>Projetos que o Timóteo criou</h3>
+      <div class="lista-addons" id="listaAddons"><p class="nota" style="margin:0">Nenhum projeto ainda. No modo 🚀 Alto, peça: “crie um addon de Minecraft que…”. Imagens e arquivos que ele criar também aparecem aqui.</p></div>
+    </section>
+
+    <section class="cartao">
+      <h3>Memória do Timóteo</h3>
+      <label class="opcao" style="margin-top:0"><span>Lembrar de você<small>Ele guarda o que você conta (nome, gostos, projetos) para conversar melhor depois. Nada de senhas ou documentos.</small></span><input type="checkbox" id="optMemoria"></label>
+      <div class="lista-addons" id="listaMemoria"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <input type="text" id="memNova" maxlength="200" placeholder="Ex.: Gosto de Minecraft" style="flex:1;min-width:0;border:2px solid var(--tinta);border-radius:12px;padding:8px 12px;background:var(--papel);color:var(--texto);font:inherit">
+        <button type="button" class="mini" id="memAdd" style="border:2px solid var(--tinta);border-radius:999px;background:var(--cor);color:#17140F;padding:6px 14px;font:inherit">Guardar</button>
+      </div>
+      <button type="button" id="memLimpa" style="margin-top:10px;border:2px solid var(--tinta);border-radius:999px;background:var(--cartao);color:var(--texto);padding:6px 14px;font:inherit">Esquecer tudo</button>
+    </section>
+
+    <section class="cartao">
+      <h3>Voz</h3>
+      <label class="opcao"><span>Timóteo fala em voz alta</span><input type="checkbox" id="optVoz"></label>
+      <div class="rotulo" style="margin-top:6px">Qual voz usar</div><div class="seg" id="segVoz"></div>
+      <div class="rotulo">Velocidade da fala: <span id="velTxt"></span></div>
+      <input type="range" id="optVel" min="0.8" max="1.3" step="0.05">
+      <label class="opcao"><span>Se a voz do Timóteo falhar, usar a do celular<small>Desligado: ele fica em silêncio e avisa o motivo.</small></span><input type="checkbox" id="optFallback"></label>
+      <div id="statusVoz"></div>
+      <div class="linha-btns"><button type="button" id="testarVoz" class="forte">Testar voz</button></div>
+      <div class="rotulo">Chave do Fish Audio (a voz do Timóteo)</div>
+      <input class="campo" id="campoChave" type="password" placeholder="Cole aqui a chave e toque em Salvar" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="linha-btns"><button type="button" id="salvarChave">Salvar chave</button></div>
+      <div class="rotulo">ID da voz (Fish Audio)</div>
+      <input class="campo" id="campoVozId" type="text" placeholder="Cole o ID da voz e toque em Salvar" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="linha-btns"><button type="button" id="salvarVozId">Salvar ID da voz</button></div>
+      <p class="nota" id="notaVozId">A chave e o ID ficam guardados só neste celular. Sem a chave o site usa a voz do celular, que é a voz do Google.</p>
+    </section>
+
+    <section class="cartao">
+      <h3>Chaves e cérebro</h3>
+      <div class="rotulo" style="margin-top:0">Chave do Gemini (o cérebro e as imagens)</div>
+      <input class="campo" id="campoGemini" type="password" placeholder="Cole aqui a chave do Google AI Studio e toque em Salvar" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="linha-btns"><button type="button" id="salvarGemini" class="forte">Salvar chave do Gemini</button></div>
+      <p class="nota">Fica guardada só neste celular. Depois de salvar, o Timóteo atualiza os modelos sozinho.</p>
+    </section>
+
+    <section class="cartao">
+      <h3>Jeito do Timóteo</h3>
+      <div class="rotulo" style="margin-top:0">Cochilar quando ninguém mexe</div><div class="seg" id="segSono"></div>
+      <label class="opcao" style="margin-top:8px"><span>Olhar para onde eu toco<small>Os olhinhos seguem o seu dedo na tela.</small></span><input type="checkbox" id="optOlhar"></label>
+      <label class="opcao"><span>Enviar sozinho depois que eu falar</span><input type="checkbox" id="optAuto"></label>
+    </section>
+
+    <section class="cartao">
+      <h3>Brincar com o Timóteo</h3>
+      <div class="brincar" id="brincar"></div>
+    </section>
+
+    <section class="cartao">
+      <h3>Dados</h3>
+      <div class="linha-btns" style="margin-top:0"><button type="button" id="apagarTudo" class="perigo">Apagar conversas</button><button type="button" id="restaurar">Restaurar padrões</button></div>
+    </section>
+  </div>
+</aside>
+
+<script>
+"use strict";
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const chatEl = $("chat"), entrada = $("entrada"), btnEnviar = $("enviar");
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+  /* ---------- armazenamento (no celular) ---------- */
+  function ler(chave, padrao) {
+    try { const v = localStorage.getItem(chave); return v ? JSON.parse(v) : padrao; } catch (e) { return padrao; }
+  }
+  function gravar(chave, valor) { try { localStorage.setItem(chave, JSON.stringify(valor)); } catch (e) { /* cheio */ } }
+  const PADRAO = { voz: true, auto: true, tema: "escuro", skin: "padrao", nivel: "medio", vozTipo: "fish", velocidade: 1,
+                   fallback: false, cor: "#FFC933", fonte: 17, cochilo: 60, olhar: true, pesquisa: true, memoria: true, imgEstilo: "auto", imgFormato: "quadrado" };
+  let convs = ler("tim_convs", {});
+  let cfg = Object.assign({}, PADRAO, ler("tim_cfg", {}));
+  let atualId = ler("tim_atual", null);
+  if (!atualId || !convs[atualId]) atualId = null;
+
+  function novaConv() {
+    const id = "c" + Date.now();
+    convs[id] = { id: id, titulo: "Nova conversa", msgs: [], criado: Date.now() };
+    atualId = id; salvarTudo(); return convs[id];
+  }
+  function conv() { return atualId ? convs[atualId] : novaConv(); }
+  function salvarTudo() { gravar("tim_convs", convs); gravar("tim_atual", atualId); }
+  function salvarCfg() { gravar("tim_cfg", cfg); }
+
+  let tAviso = null;
+  function avisar(texto) {
+    const el = $("aviso"); el.textContent = texto; el.classList.add("on");
+    clearTimeout(tAviso); tAviso = setTimeout(() => el.classList.remove("on"), 3200);
+  }
+
+  /* ---------- aparência ---------- */
+  const escuroSistema = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function aplicarAparencia() {
+    let t = cfg.tema;
+    if (t === "auto") t = escuroSistema && escuroSistema.matches ? "escuro" : "claro";
+    document.documentElement.dataset.tema = t;
+    document.documentElement.style.setProperty("--cor", cfg.cor);
+    document.documentElement.style.setProperty("--fs", cfg.fonte + "px");
+    $("metaTema").setAttribute("content", t === "escuro" ? "#14120E" : "#FBFAF5");
+  }
+  if (escuroSistema && escuroSistema.addEventListener) escuroSistema.addEventListener("change", aplicarAparencia);
+  aplicarAparencia();
+
+  /* ---------- Timóteo: skins e poses ---------- */
+  const SKINS = [["padrao", "Padrão"], ["banana", "Banana"], ["pirata", "Pirata"], ["mago", "Mago"], ["anjo", "Anjinho"],
+                 ["dino", "Dino"], ["rei", "Rei"], ["chef", "Chef"], ["cowboy", "Cowboy"], ["girafa", "Girafa"],
+                 ["gato", "Gatinho"], ["coelho", "Coelhinho"], ["ninja", "Ninja"], ["noel", "Noel"], ["formando", "Formando"], ["sorvete", "Sorvete"]];
+  const POSES = ["normal", "falando", "piscando", "pensando", "perna_grande", "dormindo", "sorrisinho",
+                 "dancando1", "dancando2", "oi1", "oi2", "feliz", "triste", "surpreso", "amando",
+                 "comendo1", "comendo2", "bocejando",
+                 "olhando_esq", "olhando_dir", "piscadinha", "sonolento", "envergonhado", "satisfeito", "acolhedor", "chorando", "curioso"];
+  const imgs = {};
+  POSES.forEach((p) => { const i = document.createElement("img"); i.alt = ""; i.decoding = "async"; $("sprites").appendChild(i); imgs[p] = i; });
+  if (!SKINS.some((s) => s[0] === cfg.skin)) cfg.skin = "padrao";
+
+  let pose = "normal", modo = "ocioso";
+  let tFala = null, tFim = null, tPisca = null, tPerna = null, tSorriso = null, tOlhar = null, tVolta = null, tSono = null;
+  let tQuad = null, tAcao = null, filaAcao = null, tFruta = [], tDigita = null, tAnim = null;
+  const clima = { ate: 0 };                           // quando a conversa é triste, ele fica mais acolhedor
+  const triste = () => Date.now() < clima.ate;
+  const base = () => (triste() ? "acolhedor" : "normal");
+  const ficarTriste = (ms) => { clima.ate = Date.now() + ms; };
+
+  function aplicarSkin() {
+    POSES.forEach((p) => { imgs[p].src = "/sprites/" + cfg.skin + "/" + p + ".png"; });
+    imgs[pose].classList.add("on");
+  }
+  function mostrar(p) {
+    if (!imgs[p]) p = "normal";
+    if (p === pose) return;
+    imgs[pose].classList.remove("on"); imgs[p].classList.add("on"); pose = p;
+  }
+  function anim(cls, ms) {                             // pulinho, balançar, concordar…
+    const c = $("corpo"); clearTimeout(tAnim);
+    c.className = "corpo"; void c.offsetWidth; c.classList.add(cls);
+    tAnim = setTimeout(() => { c.className = "corpo"; }, ms || 800);
+  }
+  const livre = () => modo !== "acao";
+  function pararFala() { clearInterval(tFala); clearTimeout(tFim); tFala = tFim = null; }
+  function setModo(m) {
+    if (!livre()) return;
+    modo = m; pararFala(); clearTimeout(tVolta);
+    if (m === "pensando") mostrar("pensando"); else if (m === "ocioso") mostrar(base());
+    cutucar();
+  }
+  function emocao(nome, ms) {                          // mostra uma carinha por um tempinho e volta ao normal
+    if (modo !== "ocioso") return;
+    mostrar(nome); clearTimeout(tVolta);
+    tVolta = setTimeout(() => { if (modo === "ocioso" && pose === nome) mostrar(base()); }, ms);
+  }
+  const sorrir = (ms) => emocao("sorrisinho", ms);
+
+  function falar(ms, aoTerminar, par) {                // boquinha mexendo
+    par = par || (triste() ? ["acolhedor", "triste"] : ["falando", "normal"]);
+    setModo("falando");
+    let a = true; mostrar(par[0]);
+    tFala = setInterval(() => { a = !a; mostrar(a ? par[0] : par[1]); }, 230);
+    tFim = setTimeout(() => { setModo("ocioso"); humorDaResposta(); if (aoTerminar) aoTerminar(); }, ms);
+  }
+  function terminarFala() { if (modo === "falando") { setModo("ocioso"); humorDaResposta(); } }
+
+  /* ----- ações ----- */
+  function limparAcao() {
+    clearInterval(tQuad); clearTimeout(tAcao); tQuad = tAcao = null;
+    tFruta.forEach(clearTimeout); tFruta = [];
+    $("fruta").classList.remove("on");
+  }
+  function comecarAcao() { limparAcao(); pararFala(); clearTimeout(tVolta); clearTimeout(tSono); clearTimeout(tDigita); modo = "acao"; }
+  function iniciarAcao(quadros, intervalo, duracao) {
+    comecarAcao(); let i = 0; mostrar(quadros[0]);
+    if (quadros.length > 1) tQuad = setInterval(() => { i = (i + 1) % quadros.length; mostrar(quadros[i]); }, intervalo);
+    tAcao = setTimeout(() => fimAcao(), duracao);
+  }
+  // roteiro: [[pose, ms, animação?], ...] — expressões que se encadeiam de forma natural
+  function roteiro(passos, depois) {
+    comecarAcao(); let i = 0;
+    const passo = () => {
+      if (i >= passos.length) { fimAcao(depois); return; }
+      const [p, ms, cls] = passos[i++]; mostrar(p); if (cls) anim(cls, ms);
+      tAcao = setTimeout(passo, ms);
+    };
+    passo();
+  }
+  function fimAcao(depois) {
+    limparAcao(); modo = "ocioso"; mostrar(base());
+    const f = filaAcao; filaAcao = null;
+    if (depois) depois(); else if (f) f(); else sorrir(1400);
+    if (modo !== "dormindo") cutucar();      // dormindo: só um toque acorda
+  }
+  function aposAcao(fn) { if (modo === "acao") filaAcao = fn; else fn(); }
+
+  const dancar = () => iniciarAcao(["dancando1", "dancando2"], 340, 6000);
+  const acenar = () => iniciarAcao(["oi1", "oi2"], 300, 2400);
+  const bocejar = () => roteiro([["sonolento", 700], ["bocejando", 1900, "espreguica"], ["sonolento", 500]]);
+  function dormirAgora() {                             // sono de verdade: olhos pesados, bocejo e só então cochila
+    roteiro([["sonolento", 1100], ["piscando", 220], ["sonolento", 700], ["bocejando", 1900, "espreguica"], ["sonolento", 900]],
+            () => { modo = "dormindo"; mostrar("dormindo"); });
+  }
+
+  const FRUTAS = {
+    banana: '<svg viewBox="0 0 100 100"><path d="M14 58 C26 90 72 92 90 40 C92 32 82 28 78 36 C66 62 40 68 26 50 C20 44 10 50 14 58 Z"/><path class="linha" d="M30 60 C48 70 68 56 78 40"/><path d="M84 30 L90 22 L96 28 L88 36 Z"/></svg>',
+    maca: '<svg viewBox="0 0 100 100"><path d="M50 30 C32 18 10 32 15 58 C20 82 38 94 50 87 C62 94 80 82 85 58 C90 32 68 18 50 30 Z"/><path class="linha" d="M50 30 C50 22 52 16 58 10"/><path d="M56 22 C64 10 78 12 80 18 C72 27 62 27 56 22 Z"/><path class="linha" d="M26 50 C28 44 32 40 36 38"/></svg>',
+    melancia: '<svg viewBox="0 0 100 100"><path d="M6 36 L94 36 C90 66 72 86 50 86 C28 86 10 66 6 36 Z"/><path class="linha" d="M15 40 C20 62 34 76 50 76 C66 76 80 62 85 40"/><ellipse class="cheio" cx="34" cy="52" rx="3.5" ry="6"/><ellipse class="cheio" cx="50" cy="60" rx="3.5" ry="6"/><ellipse class="cheio" cx="66" cy="52" rx="3.5" ry="6"/></svg>'
+  };
+  function comer(nome) {
+    const lista = Object.keys(FRUTAS);
+    nome = FRUTAS[nome] ? nome : pick(lista);
+    iniciarAcao(["feliz"], 1000, 5600);
+    const f = $("fruta"), bocaY = cfg.skin === "girafa" ? 45 : 70;
+    f.innerHTML = FRUTAS[nome];
+    f.style.transition = "none"; f.style.left = "66%"; f.style.top = "50%"; f.style.transform = "scale(1)";
+    void f.offsetWidth; f.style.transition = ""; f.classList.add("on");
+    const em = (ms, fn) => tFruta.push(setTimeout(fn, ms));
+    em(600, () => { f.style.left = "41%"; f.style.top = (bocaY - 13) + "%"; });
+    let a = false;
+    em(1200, () => { f.style.transform = "scale(.72)"; tQuad = setInterval(() => { a = !a; mostrar(a ? "comendo1" : "comendo2"); }, 210); });
+    em(2100, () => { f.style.transform = "scale(.46)"; });
+    em(3000, () => { f.style.transform = "scale(.22)"; });
+    em(3800, () => { f.classList.remove("on"); });
+    em(4300, () => { clearInterval(tQuad); tQuad = null; mostrar("satisfeito"); anim("pula", 600); });  // contente, sem coração nos olhos
+  }
+
+  /* ----- sono: cochila sozinho; qualquer toque acorda com um espreguiçar ----- */
+  function dormir() { if (chamada) { cutucar(); return; } if (modo === "ocioso" && !triste()) { clearTimeout(tVolta); dormirAgora(); } else cutucar(); }
+  function acordar() {
+    modo = "acao"; mostrar("sonolento"); clearTimeout(tAcao);
+    tAcao = setTimeout(() => {
+      modo = "ocioso";
+      if (ocupado) setModo("pensando");                // acordou para mandar mensagem
+      else { mostrar("piscando"); setTimeout(() => { if (modo === "ocioso") mostrar(base()); }, 180); cutucar(); }
+    }, 750);
+  }
+  function cutucar() {
+    clearTimeout(tSono);
+    if (modo === "dormindo") { acordar(); return; }
+    if (cfg.cochilo > 0) tSono = setTimeout(dormir, cfg.cochilo * 1000);
+  }
+  ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, cutucar, true));
+
+  /* ----- vida própria: pisca, olha em volta, sorri, estica a perna ----- */
+  const parado = () => modo === "ocioso" && pose === base();
+  function agendarPisca() {
+    clearTimeout(tPisca);
+    tPisca = setTimeout(() => {
+      if (modo === "ocioso" && pose === "acolhedor" && !triste()) mostrar("normal");
+      if (parado() && pose === "normal") {
+        mostrar("piscando"); setTimeout(() => { if (modo === "ocioso" && pose === "piscando") mostrar(base()); }, 160);
+      }
+      agendarPisca();
+    }, 2800 + Math.random() * 3600);
+  }
+  function agendarOlhar() {
+    clearTimeout(tOlhar);
+    tOlhar = setTimeout(() => {
+      if (parado() && pose === "normal") {
+        const lado = Math.random() < 0.5 ? "olhando_esq" : "olhando_dir";
+        emocao(lado, 1000);
+        if (Math.random() < 0.4) setTimeout(() => { if (parado() && pose === "normal") emocao(lado === "olhando_esq" ? "olhando_dir" : "olhando_esq", 900); }, 1300);
+      }
+      agendarOlhar();
+    }, 6500 + Math.random() * 7500);
+  }
+  function agendarPerna() {
+    clearTimeout(tPerna);
+    tPerna = setTimeout(() => { if (parado() && pose === "normal") emocao("perna_grande", 1900); agendarPerna(); }, 12000 + Math.random() * 14000);
+  }
+  function agendarSorriso() {
+    clearTimeout(tSorriso);
+    tSorriso = setTimeout(() => {
+      if (parado() && pose === "normal") emocao(pick(["sorrisinho", "sorrisinho", "feliz", "piscadinha", "satisfeito"]), 1900);
+      agendarSorriso();
+    }, 13000 + Math.random() * 15000);
+  }
+
+  /* ----- reage ao que a pessoa faz ----- */
+  document.addEventListener("pointerdown", (e) => {   // olha para o lado onde a tela foi tocada
+    if (!cfg.olhar || !parado() || pose !== "normal" || $("palco").contains(e.target)) return;
+    const x = e.clientX / innerWidth;
+    if (x < 0.4) emocao("olhando_esq", 900); else if (x > 0.6) emocao("olhando_dir", 900);
+  }, true);
+  entrada.addEventListener("input", () => {           // fica curioso enquanto a pessoa digita
+    clearTimeout(tDigita);
+    if (modo === "ocioso" && (pose === "normal" || pose === "curioso") && entrada.value) mostrar("curioso");
+    tDigita = setTimeout(() => { if (modo === "ocioso" && pose === "curioso") mostrar(base()); }, 1600);
+  });
+  let toques = [], tPress = null, longo = false;
+  $("palco").addEventListener("pointerdown", () => {
+    longo = false; clearTimeout(tPress);
+    tPress = setTimeout(() => { longo = true; if (modo === "ocioso") { roteiro([["satisfeito", 2400, "balanca"]]); } }, 650);
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => $("palco").addEventListener(ev, (e) => {
+    clearTimeout(tPress);
+    if (ev !== "pointerup" || longo) return;
+    const agora = Date.now(); toques = toques.filter((t) => agora - t < 2500); toques.push(agora);
+    if (modo !== "ocioso") return;
+    const n = toques.length;
+    if (n >= 5) { toques = []; dancar(); }
+    else if (n === 4) roteiro([["surpreso", 1100, "pula"]]);
+    else if (n === 3) roteiro([["envergonhado", 1500, "balanca"]]);
+    else if (n === 2) roteiro([["feliz", 1200, "balanca"]]);
+    else roteiro([["piscadinha", 1000, "pula"]]);
+  }));
+
+  /* ---------- entender o que a pessoa disse ---------- */
+  function limpo(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function acaoDoPedido(texto) {
+    const t = limpo(texto);
+    if (/\b(danc(a|ar|e|ando|inha)|baila\w*|rebol\w+)\b/.test(t)) return { f: dancar };
+    const fruta = (t.match(/\b(banana|maca|melancia)\b/) || [])[1];
+    if ((/\b(com(a|er|e|endo)|mastig\w*|morda|mordisc\w*)\b/.test(t) && (fruta || /\bfrut\w*/.test(t))) || /\bnham\b/.test(t))
+      return { f: () => comer(fruta) };
+    if (/\b(vai dormir|dorm(a|ir|e)|sono|boceja\w*)\b/.test(t)) return { f: /dorm/.test(t) ? dormirAgora : bocejar };
+    if (/^(oi+|ola|opa|e ai|fala|salve|bom dia|boa tarde|boa noite|tchau|ate (logo|mais|amanha))\b/.test(t)) return { f: acenar };
+    return null;
+  }
+  function tristeza(texto) {                           // "luto" = perda pesada; "triste" = desânimo, saudade…
+    const t = limpo(texto);
+    if (/\b(faleceu|falecimento|morreu|morte|luto|velorio|enterro|partiu|perdi (meu|minha|o|a|um|uma)|descanse em paz)\b/.test(t)) return "luto";
+    if (/\b(triste|tristeza|chorand\w+|chorar|deprimid\w+|depressao|ansiedade|ansios\w+|sozinh\w+|desanimad\w+|sem esperanca|sofrendo|saudade|nao aguento|me sinto mal)\b/.test(t)) return "triste";
+    return null;
+  }
+  function humorDoTexto(texto, deResposta) {
+    const t = limpo(texto);
+    if (/\b(sinto muito|lamento|que pena|meus pesames|triste|chorand\w+|luto)\b/.test(t)) return deResposta ? "acolhedor" : "triste";
+    if (/\b(te amo|obrigad\w+|valeu|deus|jesus|senhor|abenco\w*|oracao|orar|amor)\b/.test(t)) return "amando";
+    if (/\b(uau|nossa|caramba|incrivel|surpres\w+)\b/.test(t)) return "surpreso";
+    if (/\b(vergonha|envergonhad\w+|timid\w+)\b/.test(t)) return "envergonhado";
+    if (/(kkk+|haha+|rsrs+|parabens|que bom|alegria|aleluia|otimo|legal|piada)/.test(t)) return "feliz";
+    return deResposta ? "sorrisinho" : null;
+  }
+  let ultimoHumor = "sorrisinho";
+  function humorDaResposta() {
+    const h = ultimoHumor; ultimoHumor = "sorrisinho";
+    if (h === "chorando" || h === "triste" || h === "acolhedor") emocao(h === "chorando" ? "triste" : h, 4500);
+    else emocao(h, 2200);
+  }
+
+  /* ---------- texto bonito ---------- */
+  function esc(s) { return s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+  function inline(s) { return esc(s).replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>"); }
+  function md(texto) {
+    return texto.split("```").map((p, i) => {
+      if (i % 2 === 0) return inline(p);
+      const cod = p.replace(/^[\w+#.-]*\n/, "").replace(/\n$/, "");
+      return '<div class="cod"><button type="button" class="copiar">Copiar</button><pre><code>' + esc(cod) + "</code></pre></div>";
+    }).join("");
+  }
+  chatEl.addEventListener("click", (e) => {
+    const b = e.target.closest(".copiar"); if (!b) return;
+    const code = b.parentElement.querySelector("code").textContent;
+    const ok = () => { b.textContent = "Copiado!"; setTimeout(() => { b.textContent = "Copiar"; }, 1400); };
+    if (navigator.clipboard) navigator.clipboard.writeText(code).then(ok, () => {});
+  });
+
+  /* ---------- mensagens e boas-vindas ---------- */
+  function dominio(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } }
+  function desenharMsg(m) {
+    const d = document.createElement("div");
+    d.className = "msg " + (m.r === "u" ? "eu" : "ele") + (m.erro ? " erro" : "");
+    const b = document.createElement("div"); b.className = "balao"; b.innerHTML = md(m.t || ""); d.appendChild(b);
+    if (m.img) { const im = document.createElement("img"); im.className = "foto"; im.src = m.img; im.alt = "Foto enviada"; b.appendChild(im); }
+    if (m.arq) { const ch = document.createElement("div"); ch.className = "arq-chip"; ch.textContent = "📎 " + m.arq; b.appendChild(ch); }
+    const fs = (m.fontes || []).filter((f) => /^https?:\/\//.test(f.u || "")).slice(0, 4);
+    if (fs.length) {
+      const el = document.createElement("div"); el.className = "fontes"; el.append("🔎 Pesquisei em");
+      fs.forEach((f) => { const a = document.createElement("a"); a.href = f.u; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = dominio(f.u) || "site"; a.title = f.t || ""; el.appendChild(a); });
+      d.appendChild(el);
+    }
+    if (m.gerada && /^\/imagens\/[\w.-]+$/.test(m.gerada.u || "")) {
+      const g = m.gerada, ig = document.createElement("div"); ig.className = "ig";
+      const im = document.createElement("img"); im.src = g.u; im.alt = "Imagem criada pelo Timóteo"; im.loading = "lazy"; im.onclick = () => verImagem(g.u);
+      const bar = document.createElement("div"); bar.className = "ig-acoes";
+      const a1 = document.createElement("a"); a1.href = g.u + "?baixar=1"; a1.setAttribute("download", g.n || "imagem.jpg"); a1.textContent = "⬇ Baixar";
+      const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = "🔁 Outra versão"; b2.onclick = () => gerarImagem(g.d || "imagem", g.e, g.f, { prompt: g.p });
+      const b3 = document.createElement("button"); b3.type = "button"; b3.textContent = "✏️ Mudar"; b3.onclick = () => abrirEstudio(true, g);
+      bar.append(a1, b2, b3); ig.append(im, bar); d.appendChild(ig);
+    }
+    (m.arquivos || []).filter((f) => /^\/arquivos\/[\w.-]+$/.test(f.u || "")).forEach((f) => {
+      const a = document.createElement("a"); a.className = "baixar"; a.href = f.u; a.setAttribute("download", f.n);
+      a.textContent = "📄 Baixar " + f.n + " (" + f.kb + " KB)"; d.appendChild(a);
+    });
+    if (m.baixar && /^\/baixar\/[\w.-]+$/.test(m.baixar.u || "")) {
+      const a = document.createElement("a"); a.className = "baixar"; a.href = m.baixar.u; a.setAttribute("download", m.baixar.n); a.textContent = "📦 Baixar " + m.baixar.n; d.appendChild(a);
+    }
+    if (m.acao === "alto") {
+      const b2 = document.createElement("button"); b2.type = "button"; b2.className = "baixar"; b2.textContent = "🚀 Trocar para Alto e criar";
+      b2.onclick = () => { b2.disabled = true; trocarNivel("alto", false); entrada.value = m.pedido || ""; enviar(); };
+      d.appendChild(b2);
+    }
+    chatEl.appendChild(d); return d;
+  }
+  function rolar() { chatEl.scrollTop = chatEl.scrollHeight; }
+
+  const SUGESTOES = [["🧱", "Crie um addon de Minecraft com um mob novo"], ["🎨", "Crie uma imagem de um dragão fofo lendo um livro"], ["📄", "Crie um documento com um plano de estudos"], ["💡", "Me conte uma curiosidade"], ["🧩", "Me ensine algo novo em 1 minuto"], ["📝", "Me ajude com uma tarefa"],
+    ["💻", "Quero criar um programa"], ["🎭", "Dança pra mim!"], ["🍌", "Come uma banana!"], ["📚", "Explique como se eu tivesse 10 anos"],
+    ["🗓️", "Me ajude a organizar meu dia"], ["😄", "Conta uma piada"], ["🔎", "Pesquise as novidades de tecnologia desta semana"]];
+  function saudacao() {
+    const h = new Date().getHours(), turno = h < 5 ? "noite" : h < 12 ? "manha" : h < 18 ? "tarde" : "noite";
+    const A = { manha: ["Bom dia! Que bom te ver por aqui.", "Bom dia! Vamos descobrir algo legal hoje?"],
+                tarde: ["Boa tarde! Em que posso ajudar?", "Boa tarde! Pronto para uma boa conversa?"],
+                noite: ["Boa noite! Quer conversar ou aprender algo novo?", "Boa noite! Estou por aqui, pode falar."] };
+    const B = ["Eu ajudo com tarefas, ideias, programação e brincadeiras.", "Pergunte qualquer coisa: eu adoro aprender junto com você.",
+               "Se quiser, eu danço enquanto você pensa. 💃", "Pode falar, mandar uma foto ou pedir para eu pesquisar.", "Uma coisa de cada vez, sem pressa. Estou aqui!"];
+    return [pick(A[turno]), pick(B)];
+  }
+  function desenharBoasVindas() {
+    const [titulo, sub] = saudacao();
+    const el = document.createElement("div"); el.className = "boasvindas";
+    el.innerHTML = "<h2></h2><p></p><div class='sugestoes'></div>";
+    el.querySelector("h2").textContent = titulo; el.querySelector("p").textContent = sub;
+    const caixa = el.querySelector(".sugestoes");
+    SUGESTOES.slice().sort(() => Math.random() - 0.5).slice(0, 4).forEach(([ico, t]) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "sug"; b.textContent = ico + " " + t;
+      b.onclick = () => { entrada.value = t; enviar(); };
+      caixa.appendChild(b);
+    });
+    chatEl.appendChild(el);
+  }
+  function mostrarConversa() {
+    chatEl.innerHTML = "";
+    const c = atualId ? convs[atualId] : null;
+    if (!c || c.msgs.length === 0) desenharBoasVindas(); else c.msgs.forEach(desenharMsg);
+    rolar();
+  }
+
+  /* ---------- voz falada ---------- */
+  let servidor = { chave: false, fish: false, voz_id: false, niveis: {} };
+  let audioAtual = null, avisoVozTxt = "";
+  function textoParaFalar(t) { return t.replace(/```[\s\S]*?```/g, " código na tela. ").replace(/[*`#_]/g, "").replace(/\s+/g, " ").trim(); }
+  function avisoVoz(t) { avisoVozTxt = t || ""; desenharStatusVoz(); }
+  function pararVoz() {
+    try { speechSynthesis.cancel(); } catch (e) { /* sem voz */ }
+    if (audioAtual) { const a = audioAtual; audioAtual = null; try { a.pause(); } catch (e) { /* ok */ } if (a.cancelar) { try { a.cancelar(); } catch (e) { /* ok */ } } }
+  }
+  function vozGoogle(texto, duracao) {
+    if ("speechSynthesis" in window) {
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(textoParaFalar(texto).slice(0, 900));
+        u.lang = "pt-BR"; u.rate = cfg.velocidade;
+        let comecou = false;
+        u.onstart = () => { comecou = true; falar(30000, null); };
+        u.onend = u.onerror = () => { if (comecou) terminarFala(); };
+        speechSynthesis.speak(u);
+        setTimeout(() => { if (!comecou && modo === "pensando") falar(duracao); }, 1500);
+        return;
+      } catch (e) { /* segue sem voz */ }
+    }
+    falar(duracao);
+  }
+  async function vozFish(texto) {
+    const ctl = new AbortController(); const limite = setTimeout(() => ctl.abort(), 45000);
+    try {
+      const r = await fetch("/voz", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
+                                      body: JSON.stringify({ texto: texto, velocidade: cfg.velocidade }) });
+      if (!r.ok) {
+        let m = ""; try { m = (await r.json()).erro || ""; } catch (e) { /* sem detalhe */ }
+        avisoVoz("Voz do Timóteo: " + (m || ("erro " + r.status))); return false;
+      }
+      const url = URL.createObjectURL(await r.blob());
+      const au = new Audio(url); audioAtual = au;
+      au.onended = au.onerror = () => { URL.revokeObjectURL(url); if (audioAtual === au) audioAtual = null; terminarFala(); };
+      await au.play();
+      falar(180000, null);
+      avisoVoz("Voz do Timóteo funcionando ✓");
+      return true;
+    } catch (e) {
+      avisoVoz("Não consegui tocar a voz do Timóteo (" + (e && e.name ? e.name : "erro") + ").");
+      return false;
+    } finally { clearTimeout(limite); }
+  }
+  const SEM_CHAVE = "Falta a chave do Fish Audio. Cole a chave em Configurações > Voz e toque em Salvar.";
+  function responder(texto, d, acaoUser) {
+    d = d || {};
+    ultimoHumor = (d.expressao && POSES.includes(d.expressao)) ? d.expressao : humorDoTexto(texto, true);
+    if (["triste", "chorando", "acolhedor"].includes(ultimoHumor) && !triste()) ficarTriste(120000);
+    aposAcao(() => {
+      const duracao = Math.min(9000, Math.max(1400, texto.length * 48));
+      const mapa = { dancar: dancar, acenar: acenar, comer: () => comer(), bocejar: bocejar, dormir: dormirAgora };
+      if (d.acao && mapa[d.acao] && !acaoUser && !chamada) setTimeout(() => { if (modo !== "acao") mapa[d.acao](); }, 500);
+      if (chamada) { vozChamada(texto, duracao); return; }   // na chamada: voz do Timóteo (Fish Audio)
+      if (!cfg.voz) { falar(duracao); return; }
+      const google = () => { if (cfg.fallback) vozGoogle(texto, duracao); else falar(duracao); };
+      if (cfg.vozTipo === "google") { vozGoogle(texto, duracao); return; }
+      if (!servidor.fish) { avisoVoz(SEM_CHAVE); avisar("Voz do Timóteo desligada: falta a chave. Veja em Configurações."); google(); return; }
+      vozFish(textoParaFalar(texto)).then((ok) => { if (!ok) { avisar("A voz do Timóteo falhou. Veja o motivo em Configurações."); google(); } });
+    });
+  }
+
+  /* ---------- foto ---------- */
+  let anexo = null, anexoMini = null, ultimaFoto = null, anexoArq = null, arquivoAtual = null, modoCriar = false;
+  function reduzir(arquivo, lado, qualidade) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(arquivo), im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, lado / Math.max(im.width, im.height)), c = document.createElement("canvas");
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        res(c.toDataURL("image/jpeg", qualidade));
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error("imagem")); };
+      im.src = url;
+    });
+  }
+  $("arquivo").onchange = async (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    try {
+      anexo = await reduzir(f, 1024, 0.82); anexoMini = await reduzir(f, 140, 0.6); anexoArq = null;
+      $("anexoImg").src = anexoMini; $("anexo").classList.remove("ehArq"); $("anexo").classList.add("on"); atualizarPlaceholder(); entrada.focus();
+    } catch (err) {
+      anexo = anexoMini = null; desenharMsg({ r: "t", t: "Não consegui abrir essa foto. Tente outra.", erro: true }); rolar();
+    }
+  };
+  function limparAnexo() { anexo = anexoMini = null; anexoArq = null; $("anexo").classList.remove("on", "ehArq"); $("anexoImg").removeAttribute("src"); atualizarPlaceholder(); }
+  function atualizarPlaceholder() {
+    entrada.placeholder = modoCriar ? "O que o Timóteo deve criar? (ex.: planilha de gastos)" : anexoArq ? "O que você quer saber sobre o arquivo?" : "Fale com o Timóteo…";
+  }
+  function definirModoCriar(on) {
+    modoCriar = !!on; $("barraDigitar").classList.toggle("criando", modoCriar); $("mnCriar").classList.toggle("on", modoCriar); atualizarPlaceholder();
+    if (modoCriar) avisar("Modo criar arquivo ligado. Diga o que você quer! 📝");
+  }
+  /* ---------- botão + : foto, arquivo, criar imagem, criar arquivo ---------- */
+  const menuMais = $("menuMais");
+  function abrirMais(a) { menuMais.classList.toggle("on", a); $("btnFoto").classList.toggle("aberto", a); $("btnFoto").setAttribute("aria-expanded", a ? "true" : "false"); }
+  $("btnFoto").onclick = (e) => { e.stopPropagation(); abrirMais(!menuMais.classList.contains("on")); };
+  document.addEventListener("click", (e) => { if (!e.target.closest("#menuMais")) abrirMais(false); });
+  $("mnFoto").onclick = () => { abrirMais(false); $("arquivo").click(); };
+  $("mnArquivo").onclick = () => { abrirMais(false); $("arquivoDoc").click(); };
+  $("mnImagem").onclick = () => { abrirMais(false); abrirEstudio(true); };
+  $("mnCriar").onclick = () => { abrirMais(false); definirModoCriar(!modoCriar); if (modoCriar) entrada.focus(); };
+  $("arquivoDoc").onchange = async (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    if (/^image\//.test(f.type)) {
+      try { anexo = await reduzir(f, 1024, 0.82); anexoMini = await reduzir(f, 140, 0.6); anexoArq = null; $("anexoImg").src = anexoMini; $("anexo").classList.remove("ehArq"); $("anexo").classList.add("on"); atualizarPlaceholder(); entrada.focus(); }
+      catch (err) { avisar("Não consegui abrir essa imagem."); }
+      return;
+    }
+    if (f.size > 10 * 1024 * 1024) { avisar("Esse arquivo é grande demais (máximo 10 MB)."); return; }
+    try {
+      const dados = await new Promise((ok, rej) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = () => rej(r.error); r.readAsDataURL(f); });
+      anexo = anexoMini = null;
+      anexoArq = { nome: f.name, dados: dados };
+      const tam = f.size >= 1048576 ? (f.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(f.size / 1024)) + " KB";
+      $("anexoNome").textContent = "📎 " + f.name + " · " + tam;
+      $("anexo").classList.add("on", "ehArq"); atualizarPlaceholder(); entrada.focus();
+    } catch (err) { avisar("Não consegui ler esse arquivo."); }
+  };
+
+  /* ---------- Estúdio de imagens ---------- */
+  const ESTILOS = [["auto", "✨", "Timóteo escolhe"], ["realista", "📷", "Foto realista"], ["pixar", "🧸", "3D fofo"], ["anime", "🌸", "Anime"], ["aquarela", "🎨", "Aquarela"],
+    ["pixel", "👾", "Pixel art"], ["cinema", "🎬", "Cinema"], ["livro", "📖", "Livro infantil"], ["minecraft", "⛏️", "Minecraft"], ["neon", "🌃", "Neon"],
+    ["oleo", "🖼️", "Pintura a óleo"], ["minimal", "🔷", "Minimalista"]];
+  const FORMATOS_IMG = [["quadrado", "Quadrado"], ["vertical", "Vertical"], ["horizontal", "Horizontal"]];
+  const IDEIAS_IMG = ["um dragão fofo lendo um livro numa biblioteca com velas", "uma casinha na árvore ao pôr do sol", "um robô amigável regando flores",
+    "um castelo flutuando entre as nuvens", "um gatinho astronauta passeando na lua", "uma floresta mágica com vaga-lumes à noite", "um mundo de doces com rios de chocolate",
+    "um herói de capa olhando uma cidade futurista", "um aquário gigante com peixes brilhantes"];
+  let estEstilo = "auto", estFormato = "quadrado";
+  function desenharEstudio() {
+    const ie = $("estIdeias"); ie.innerHTML = "";
+    IDEIAS_IMG.slice().sort(() => Math.random() - 0.5).slice(0, 4).forEach((t) => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = "💡 " + t; b.onclick = () => { $("estDesc").value = t; };
+      ie.appendChild(b);
+    });
+    const ce = $("estEstilos"); ce.innerHTML = "";
+    ESTILOS.forEach(([id, ico, nome]) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "estilo" + (id === estEstilo ? " on" : "");
+      b.innerHTML = "<i></i><span></span>"; b.firstChild.textContent = ico; b.lastChild.textContent = nome;
+      b.onclick = () => { estEstilo = id; ce.querySelectorAll(".estilo").forEach((x) => x.classList.toggle("on", x === b)); };
+      ce.appendChild(b);
+    });
+    seg("estFormatos", FORMATOS_IMG, estFormato, (id) => { estFormato = id; });
+  }
+  function abrirEstudio(a, pre) {
+    if (a) {
+      estEstilo = (pre && pre.e) || cfg.imgEstilo || "auto"; estFormato = (pre && pre.f) || cfg.imgFormato || "quadrado";
+      desenharEstudio(); if (pre && pre.d) $("estDesc").value = pre.d;
+    }
+    $("estudio").classList.toggle("on", !!a); $("veuEst").classList.toggle("on", !!a); $("estudio").setAttribute("aria-hidden", a ? "false" : "true");
+    if (a) setTimeout(() => $("estDesc").focus(), 350);
+  }
+  $("fecharEstudio").onclick = $("veuEst").onclick = () => abrirEstudio(false);
+  $("estCriar").onclick = () => {
+    const desc = $("estDesc").value.trim();
+    if (desc.length < 3) { avisar("Conte o que você quer ver na imagem. 😊"); $("estDesc").focus(); return; }
+    cfg.imgEstilo = estEstilo; cfg.imgFormato = estFormato; salvarCfg(); abrirEstudio(false);
+    const c = conv(); const msgU = { r: "u", t: "🎨 " + desc }; c.msgs.push(msgU);
+    if (c.titulo === "Nova conversa") c.titulo = desc.slice(0, 32);
+    salvarTudo(); const bv = chatEl.querySelector(".boasvindas"); if (bv) bv.remove(); desenharMsg(msgU); rolar();
+    gerarImagem(desc, estEstilo, estFormato, { conv: c });
+  };
+  function verImagem(u) { $("luzImg").src = u; $("luzBaixar").href = u + "?baixar=1"; $("lightbox").classList.add("on"); }
+  $("lightbox").onclick = (e) => { if (!e.target.closest("a")) $("lightbox").classList.remove("on"); };
+
+  let pintando = 0;   // quantas imagens estão sendo pintadas agora (até 3 ao mesmo tempo)
+  const FRASES_IMG = ["Prontinho! Olha que lindeza que ficou! 🎨", "Terminei! Gostou? Posso fazer outra versão.", "Taí! Pintei com muito carinho.", "Ficou bonito, né? Quer que eu mude alguma coisa?"];
+  async function gerarImagem(desc, estilo, formato, opc) {
+    opc = opc || {};
+    if (pintando >= 3) { avisar("Calma! Já estou pintando 3 imagens. 🎨"); return false; }
+    pintando++;
+    const c = opc.conv || conv();
+    const prop = { quadrado: "1 / 1", vertical: "9 / 16", horizontal: "16 / 9" }[formato] || "1 / 1";
+    const card = document.createElement("div"); card.className = "msg ele";
+    card.innerHTML = '<div class="balao img-card"><div class="tela-pintando" style="aspect-ratio:' + prop + '"><span>🎨</span></div><div class="tit">Timóteo está pintando…</div><div class="log">Preparando os pincéis…</div></div>';
+    chatEl.appendChild(card); rolar();
+    limparAcao(); pararFala(); modo = "ocioso"; setModo("pensando"); anim("assente", 800);
+    let st = null;
+    try {
+      const corpo = { descricao: desc, estilo: estilo || "auto", formato: formato || "quadrado" };
+      if (opc.prompt) corpo.prompt = opc.prompt;
+      const r = await fetch("/imagem/criar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+      const d = await r.json(); if (!r.ok) throw new Error(d.erro || "Não consegui começar a pintar.");
+      const fim = Date.now() + 6 * 60 * 1000; let falhas = 0, n = 0;
+      for (;;) {
+        await new Promise((ok) => setTimeout(ok, 2000));
+        let s;
+        try { const rr = await fetch("/imagem/status/" + d.id, { cache: "no-store" }); s = await rr.json(); if (!rr.ok) throw new Error(s.erro || "sem status"); falhas = 0; }
+        catch (e) { if (++falhas > 12) throw new Error("Perdi a conexão com o Timóteo. Confira se o app continua aberto."); continue; }
+        card.querySelector(".log").textContent = s.etapa || "";
+        if (++n % 5 === 0 && modo === "pensando") anim("assente", 700);
+        if (s.estado === "pronto" || s.estado === "erro") { st = s; break; }
+        if (Date.now() > fim) throw new Error("Demorou demais. Tente de novo em instantes.");
+      }
+    } catch (e) { st = { estado: "erro", erro: e.message || "Algo deu errado." }; }
+    card.remove(); pintando = Math.max(0, pintando - 1);
+    if (st.estado === "pronto" && /^[\w.-]+$/.test(st.arquivo || "")) {
+      const frase = pick(FRASES_IMG);
+      const msgT = { r: "t", t: frase, gerada: { u: "/imagens/" + st.arquivo, n: st.arquivo, p: st.prompt, d: String(desc).slice(0, 600), e: st.estilo, f: st.formato } };
+      c.msgs.push(msgT); salvarTudo(); desenharMsg(msgT); rolar();
+      if (pintando === 0) responder(frase.replace(/[🎨]/g, ""), { expressao: "feliz", acao: "dancar" }, false);
+    } else {
+      const msgT = { r: "t", t: "Não consegui criar a imagem: " + (st.erro || "erro desconhecido"), erro: true };
+      c.msgs.push(msgT); salvarTudo(); desenharMsg(msgT); rolar(); aposAcao(() => setModo("ocioso"));
+    }
+    return true;
+  }
+  function pedeImagem(t) {
+    const x = limpo(t);
+    if (x.length < 8 || /\b(como|qual|quais|onde|por ?que|analis\w+|descrev\w+|explic\w+|leia|ler)\b/.test(x)) return false;
+    if (/^(desenh\w+|pint\w+)\b/.test(x)) return true;
+    return /\b(cri\w+|faz\w*|fac\w+|ger\w+|desenh\w+|pint\w+|mont\w+|quero|queria|preciso|me d\w+|manda\w*|mostr\w+)\b[^.?!]{0,40}\b(imagem|imagens|fotos?|ilustracao|ilustracoes|desenhos?|artes?|wallpapers?|papel de parede|posters?|banners?|capas?|logos?|logotipos?|avatar|figurinhas?)\b/.test(x);
+  }
+  function formatoDoPedido(t) {
+    const x = limpo(t);
+    if (/\b(wallpaper|papel de parede|vertical|celular|story|stories|retrato)\b/.test(x)) return "vertical";
+    if (/\b(horizontal|banner|capa|youtube|paisagem|desktop|computador)\b/.test(x)) return "horizontal";
+    return null;
+  }
+  $("tirarAnexo").onclick = limparAnexo;
+
+  /* ---------- enviar ---------- */
+  let ocupado = false;
+  async function enviar() {
+    if (ocupado) return;
+    const texto = entrada.value.trim();
+    if (!texto && !anexo && !anexoArq) return;
+    ocupado = true; btnEnviar.disabled = true; pararVoz(); clearTimeout(tDigita);
+    const c = conv();
+    const msgU = { r: "u", t: texto || (anexoArq ? "(arquivo)" : "(foto)"), img: anexoMini || undefined, arq: anexoArq ? anexoArq.nome : undefined };
+    const arqEnvio = anexoArq, criarEnvio = modoCriar;
+    const historico = c.msgs.filter((m) => !m.erro).slice(-20).map((m) => ({
+      role: m.r === "u" ? "user" : "assistant", content: m.img ? (m.t + " (enviou uma foto)") : (m.arq ? (m.t + " (enviou o arquivo " + m.arq + ")") : m.t) }));
+    let imagem = anexo;
+    if (anexo) ultimaFoto = { id: c.id, img: anexo, resta: 2 };
+    else if (ultimaFoto && ultimaFoto.id === c.id && ultimaFoto.resta > 0) { imagem = ultimaFoto.img; ultimaFoto.resta--; }
+    c.msgs.push(msgU);
+    if (c.titulo === "Nova conversa") c.titulo = (texto || (anexoArq ? anexoArq.nome : "Foto")).slice(0, 32);
+    salvarTudo();
+    entrada.value = ""; limparAnexo(); if (criarEnvio) definirModoCriar(false);
+    const bv = chatEl.querySelector(".boasvindas"); if (bv) bv.remove();
+    desenharMsg(msgU);
+    if (texto && !imagem && pedeAddon(texto)) {
+      try {
+        if (cfg.nivel !== "alto") {
+          const msgT = { r: "t", t: "Para montar um addon completo (plano, arquivos, manifests, texturas e o .mcaddon pronto) eu preciso do modo 🚀 Alto. Quer trocar e começar agora?", acao: "alto", pedido: texto };
+          c.msgs.push(msgT); salvarTudo(); desenharMsg(msgT); rolar(); anim("assente", 800);
+        } else await construirAddon(texto, c, historico);
+      } finally { ocupado = false; btnEnviar.disabled = false; verStatus(); if (chamada) retomarEscuta(400); }
+      return;
+    }
+    if (texto && !imagem && !arqEnvio && !criarEnvio && pedeImagem(texto)) {      // "crie uma imagem de…" vai direto para o estúdio
+      try { await gerarImagem(texto, cfg.imgEstilo || "auto", formatoDoPedido(texto) || cfg.imgFormato || "quadrado", { conv: c }); }
+      finally { ocupado = false; btnEnviar.disabled = false; verStatus(); if (chamada) retomarEscuta(400); }
+      return;
+    }
+    const espera = document.createElement("div"); espera.className = "msg ele";
+    espera.innerHTML = '<div class="balao"><span class="pontinhos"><span></span><span></span><span></span></span><span class="dica"></span></div>';
+    chatEl.appendChild(espera); rolar();
+    const tDica = setTimeout(() => {
+      espera.querySelector(".dica").textContent = (cfg.nivel !== "rapido" && cfg.pesquisa) ? "pensando e pesquisando…" : "pensando um pouquinho mais…";
+    }, 4000);
+
+    const acao = texto ? acaoDoPedido(texto) : null;
+    const tz = texto ? tristeza(texto) : null;
+    if (tz) {                                          // assunto triste: acolhe, sem brincadeira
+      ficarTriste(tz === "luto" ? 180000 : 120000);
+      limparAcao(); pararFala(); modo = "ocioso"; setModo("pensando"); mostrar(tz === "luto" ? "chorando" : "triste");
+    } else if (acao) acao.f();
+    else {
+      setModo("pensando"); anim("assente", 800);
+      const h = texto ? humorDoTexto(texto, false) : null;
+      if (h === "triste") mostrar("triste");
+    }
+
+    let arqId;
+    if (arqEnvio) arquivoAtual = null;
+    else if (!imagem && arquivoAtual && arquivoAtual.conv === c.id && arquivoAtual.resta > 0) { arqId = arquivoAtual.id; arquivoAtual.resta--; }
+    const ctl = new AbortController(); const limite = setTimeout(() => ctl.abort(), (cfg.nivel === "alto" || arqEnvio || criarEnvio) ? 300000 : 120000);
+    try {
+      const r = await fetch("/chat", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
+        body: JSON.stringify({ mensagem: texto, imagem: imagem, historico: historico, qualidade: cfg.nivel, pesquisar: cfg.pesquisa, memoria: cfg.memoria,
+          arquivo: arqEnvio ? { nome: arqEnvio.nome, dados: arqEnvio.dados } : undefined, arquivo_id: arqId, criar: criarEnvio || undefined }) });
+      const d = await r.json();
+      const resp = d.resposta || "Não recebi resposta.";
+      const msgT = { r: "t", t: resp, erro: !!d.erro, fontes: d.fontes || undefined, arquivos: d.arquivos || undefined };
+      if (d.arquivo_id && !d.erro) arquivoAtual = { conv: c.id, id: d.arquivo_id, resta: 6 };
+      c.msgs.push(msgT); salvarTudo();
+      espera.remove(); desenharMsg(msgT); rolar();
+      if (d.erro) aposAcao(() => setModo("ocioso")); else responder(resp, d, !!acao);
+      if (d.imagem_pedido && !d.erro) (d.imagens_pedido || [d.imagem_pedido]).slice(0, 3).forEach((ped, i) => setTimeout(() => gerarImagem(ped, cfg.imgEstilo || "auto", formatoDoPedido(ped) || cfg.imgFormato || "quadrado", { conv: c }), 400 + i * 900));
+    } catch (err) {
+      const msgT = { r: "t", t: "Não consegui falar com o Timóteo. Confira se a internet do celular está funcionando.", erro: true };
+      c.msgs.push(msgT); salvarTudo();
+      espera.remove(); desenharMsg(msgT); rolar(); aposAcao(() => setModo("ocioso"));
+    } finally { clearTimeout(limite); clearTimeout(tDica); ocupado = false; btnEnviar.disabled = false; verStatus(); if (chamada) retomarEscuta(400); }
+  }
+  btnEnviar.onclick = enviar;
+  entrada.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); enviar(); } });
+
+  /* ---------- microfone ---------- */
+  /* Ponte para o app Android: o WebView não tem reconhecimento de voz, então o app entrega o microfone */
+  class SRAndroid {
+    constructor() { this.lang = "pt-BR"; this.interimResults = true; this.continuous = false; this.onstart = this.onresult = this.onerror = this.onend = null; }
+    start() { SRAndroid.ativo = this; window.AndroidVoz.ouvir(this.lang); }
+    stop() { window.AndroidVoz.parar(); }
+    abort() { SRAndroid.ativo = null; window.AndroidVoz.cancelar(); }
+  }
+  window.__timVoz = (tipo, texto, final) => {
+    const r = SRAndroid.ativo;
+    if (!r) return;
+    if (tipo === "start") { if (r.onstart) r.onstart(); }
+    else if (tipo === "result") { const item = [{ transcript: texto }]; item.isFinal = !!final; if (r.onresult) r.onresult({ resultIndex: 0, results: [item] }); }
+    else if (tipo === "error") { if (r.onerror) r.onerror({ error: texto }); }
+    else if (tipo === "end") { SRAndroid.ativo = null; if (r.onend) r.onend(); }
+  };
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition || (window.AndroidVoz ? SRAndroid : null);
+  let rec = null;
+  $("btnMic").onclick = () => {
+    if (!SR) { desenharMsg({ r: "t", t: "Este navegador não tem reconhecimento de voz. Use o microfone do teclado do celular.", erro: true }); rolar(); return; }
+    if (rec) { rec.stop(); return; }
+    pararVoz(); rec = new SR(); rec.lang = "pt-BR"; rec.interimResults = true; rec.continuous = false;
+    let final = "";
+    rec.onstart = () => $("btnMic").classList.add("gravando");
+    rec.onresult = (ev) => {
+      let tmp = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i++) { const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) final += t; else tmp += t; }
+      entrada.value = (final + tmp).trim();
+    };
+    rec.onerror = () => {};
+    rec.onend = () => { $("btnMic").classList.remove("gravando"); rec = null; if (final.trim() && cfg.auto) enviar(); };
+    try { rec.start(); } catch (e) { rec = null; }
+  };
+
+  /* ---------- menu de conversas ---------- */
+  function abrirMenu(a) { $("gaveta").classList.toggle("on", a); $("veu").classList.toggle("on", a); if (a) desenharLista(); }
+  $("abrirMenu").onclick = () => abrirMenu(true);
+  $("fecharMenu").onclick = $("veu").onclick = () => abrirMenu(false);
+  function desenharLista() {
+    const ids = Object.keys(convs).sort((a, b) => convs[b].criado - convs[a].criado), el = $("lista"); el.innerHTML = "";
+    if (!ids.length) { el.innerHTML = '<div class="vazio">Nenhuma conversa ainda.</div>'; return; }
+    ids.forEach((id) => {
+      const linha = document.createElement("div"); linha.className = "conv" + (id === atualId ? " atual" : "");
+      const ab = document.createElement("button"); ab.className = "abrir"; ab.textContent = convs[id].titulo;
+      ab.onclick = () => { atualId = id; salvarTudo(); mostrarConversa(); abrirMenu(false); };
+      const ap = document.createElement("button"); ap.className = "apagar"; ap.textContent = "✕"; ap.setAttribute("aria-label", "Apagar conversa");
+      ap.onclick = () => { delete convs[id]; if (atualId === id) atualId = null; salvarTudo(); desenharLista(); mostrarConversa(); };
+      linha.appendChild(ab); linha.appendChild(ap); el.appendChild(linha);
+    });
+  }
+  $("novaConversa").onclick = () => { atualId = null; salvarTudo(); mostrarConversa(); abrirMenu(false); entrada.focus(); if (modo === "ocioso") anim("pula", 600); };
+
+  /* ---------- configurações ---------- */
+  const NIVEIS = [["rapido", "⚡", "Rápido", "Responde na hora. Bom para conversa e perguntas simples."],
+                  ["medio", "🧠", "Médio", "Raciocínio bom e equilibrado. Pesquisa na internet quando precisa."],
+                  ["alto", "🚀", "Alto", "Especialista: raciocina a fundo, escreve código completo e, se você pedir um addon de Minecraft, monta o pacote .mcaddon inteiro para baixar. Demora mais."]];
+  const CORES = [["#FFC933", "Banana"], ["#6EC6FF", "Céu"], ["#5EE0B0", "Menta"], ["#FF8A7A", "Coral"], ["#B69CFF", "Uva"], ["#FF9EC4", "Rosa"]];
+  function seg(id, itens, atual, fn) {
+    const el = $(id); el.innerHTML = "";
+    itens.forEach(([v, rot]) => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = rot;
+      b.className = v === atual ? "on" : ""; b.setAttribute("aria-pressed", v === atual);
+      b.onclick = () => { fn(v); seg(id, itens, v, fn); }; el.appendChild(b);
+    });
+  }
+  function desenharNiveis() {
+    seg("niveis", NIVEIS.map((n) => [n[0], n[1] + " " + n[2]]), cfg.nivel, (v) => trocarNivel(v, false));
+    const n = NIVEIS.find((x) => x[0] === cfg.nivel);
+    $("nivelDesc").textContent = n[3]; $("btnNivel").innerHTML = n[1] + ' <span class="rot"></span>'; $("btnNivel").querySelector(".rot").textContent = n[2];
+  }
+  function trocarNivel(id, avisa) {
+    cfg.nivel = id; salvarCfg(); desenharNiveis(); desenharFicha();
+    if (avisa) { const n = NIVEIS.find((x) => x[0] === id); avisar(n[1] + " Qualidade: " + n[2]); }
+  }
+  $("btnNivel").onclick = () => { const i = NIVEIS.findIndex((n) => n[0] === cfg.nivel); trocarNivel(NIVEIS[(i + 1) % NIVEIS.length][0], true); };
+
+  function desenharChips() {
+    const el = $("chips"); el.innerHTML = "";
+    SKINS.forEach(([id, nome]) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (id === cfg.skin ? " on" : ""); b.setAttribute("aria-pressed", id === cfg.skin);
+      b.innerHTML = '<img alt="" src="/sprites/' + id + '/normal.png"><span>' + nome + "</span>";
+      b.onclick = () => { cfg.skin = id; salvarCfg(); aplicarSkin(); desenharChips(); desenharFicha(); $("miniSprite").src = "/sprites/" + id + "/normal.png"; if (modo === "ocioso") { emocao("feliz", 1500); anim("pula", 600); } };
+      el.appendChild(b);
+    });
+  }
+  function desenharCores() {
+    const el = $("cores"); el.innerHTML = "";
+    CORES.forEach(([hex, nome]) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "cor" + (hex === cfg.cor ? " on" : ""); b.style.background = hex; b.setAttribute("aria-label", nome);
+      b.onclick = () => { cfg.cor = hex; salvarCfg(); aplicarAparencia(); desenharCores(); }; el.appendChild(b);
+    });
+  }
+  function desenharFicha() {
+    const f = $("ficha");
+    const skin = (SKINS.find((s) => s[0] === cfg.skin) || ["", ""])[1], nv = NIVEIS.find((x) => x[0] === cfg.nivel);
+    const modelo = servidor.niveis && servidor.niveis[cfg.nivel] ? " (" + servidor.niveis[cfg.nivel] + ")" : "";
+    const linhas = [
+      ["Nome", "Pequeno Timóteo"], ["Versão", "v" + (servidor.versao || "4")], ["Jeito de ser", "gentil, alegre e respeitoso"],
+      ["Conexão", servidor.ok ? (servidor.gemini ? "Conectado ✓" : "Conectado, falta a chave do Gemini") : "Desconectado"],
+      ["Cérebro agora", nv[2] + modelo], ["Pesquisa na internet", cfg.pesquisa ? (cfg.nivel === "rapido" ? "ligada (não no Rápido)" : "ligada") : "desligada"],
+      ["Visão", "enxerga fotos (botão +)"],
+      ["Voz", cfg.vozTipo === "fish" ? (servidor.fish ? "do Timóteo (Fish Audio) ✓" : "falta a chave do Fish Audio") : "do celular"],
+      ["Skin", skin], ["Conversas salvas", Object.keys(convs).length]];
+    f.innerHTML = ""; linhas.forEach(([k, v]) => { const d = document.createElement("div"); const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; d.append(dt, dd); f.appendChild(d); });
+  }
+  function desenharStatusVoz() {
+    const el = $("statusVoz"); if (!el) return;
+    let t = cfg.vozTipo === "fish" ? (servidor.fish ? "Pronto: a voz do Timóteo (Fish Audio) está configurada." : SEM_CHAVE) : "Usando a voz do celular (é a voz do Google).";
+    if (avisoVozTxt) t = avisoVozTxt;
+    el.textContent = t; $("velTxt").textContent = cfg.velocidade.toFixed(2).replace(/0$/, "") + "×";
+  }
+  const BRINCAR = [["💃", "Dançar", "dancar"], ["🍌", "Comer", "comer"], ["👋", "Oi", "oi"], ["🥱", "Bocejar", "bocejar"], ["😴", "Dormir", "dormir"],
+    ["😊", "Feliz", "feliz"], ["😌", "Satisfeito", "satisfeito"], ["😉", "Piscadinha", "piscadinha"], ["😳", "Vergonha", "envergonhado"], ["🤔", "Curioso", "curioso"],
+    ["😮", "Surpreso", "surpreso"], ["🥰", "Amando", "amando"], ["🤗", "Acolhedor", "acolhedor"], ["😢", "Triste", "triste"], ["😭", "Chorando", "chorando"]];
+  function desenharBrincar() {
+    const el = $("brincar"); el.innerHTML = "";
+    BRINCAR.forEach(([ico, nome, t]) => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = ico + " " + nome;
+      b.onclick = () => {
+        abrirConfig(false);
+        setTimeout(() => {
+          if (t === "dancar") dancar(); else if (t === "comer") comer(); else if (t === "oi") acenar(); else if (t === "bocejar") bocejar();
+          else if (t === "dormir") dormirAgora(); else roteiro([[t, 2600, "pula"]]);
+        }, 380);
+      };
+      el.appendChild(b);
+    });
+  }
+  function abrirConfig(a) {
+    if (a) { abrirMenu(false); desenharConfig(); verStatus(); listarAddons(); listarMemoria(); }
+    $("config").classList.toggle("on", a); $("config").setAttribute("aria-hidden", String(!a));
+  }
+  function desenharConfig() {
+    seg("segTema", [["escuro", "Escuro"], ["claro", "Claro"], ["auto", "Automático"]], cfg.tema, (v) => { cfg.tema = v; salvarCfg(); aplicarAparencia(); });
+    seg("segFonte", [[15, "Pequena"], [17, "Média"], [19, "Grande"]], cfg.fonte, (v) => { cfg.fonte = v; salvarCfg(); aplicarAparencia(); });
+    seg("segVoz", [["fish", "Voz do Timóteo"], ["google", "Voz do celular"]], cfg.vozTipo, (v) => { cfg.vozTipo = v; salvarCfg(); avisoVoz(""); desenharFicha(); });
+    seg("segSono", [[30, "30 s"], [60, "1 min"], [180, "3 min"], [0, "Nunca"]], cfg.cochilo, (v) => { cfg.cochilo = v; salvarCfg(); cutucar(); });
+    desenharCores(); desenharChips(); desenharNiveis(); desenharFicha(); desenharStatusVoz();
+    $("miniSprite").src = "/sprites/" + cfg.skin + "/normal.png";
+    $("optVoz").checked = cfg.voz; $("optAuto").checked = cfg.auto; $("optPesquisa").checked = cfg.pesquisa;
+    $("optMemoria").checked = cfg.memoria; $("optFallback").checked = cfg.fallback; $("optOlhar").checked = cfg.olhar; $("optVel").value = cfg.velocidade;
+  }
+  $("abrirConfig").onclick = () => abrirConfig(true);
+  $("irConfig").onclick = () => abrirConfig(true);
+  $("fecharConfig").onclick = () => abrirConfig(false);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { abrirConfig(false); abrirMenu(false); } });
+  [["optVoz", "voz"], ["optAuto", "auto"], ["optPesquisa", "pesquisa"], ["optFallback", "fallback"], ["optOlhar", "olhar"]].forEach(([id, k]) => {
+    $(id).onchange = (e) => { cfg[k] = e.target.checked; salvarCfg(); if (k === "voz" && !cfg.voz) pararVoz(); desenharFicha(); };
+  });
+  $("optVel").oninput = (e) => { cfg.velocidade = parseFloat(e.target.value); salvarCfg(); desenharStatusVoz(); };
+  $("testarVoz").onclick = async () => {
+    pararVoz(); avisoVoz("Testando a voz…");
+    const frase = "Oi! Eu sou o Timóteo. Agora estou falando com a minha própria voz.";
+    if (cfg.vozTipo === "google") { avisoVoz("Voz do celular tocando."); vozGoogle(frase, 4000); return; }
+    if (!servidor.fish) { avisoVoz(SEM_CHAVE); return; }
+    const ok = await vozFish(frase);
+    if (!ok && cfg.fallback) vozGoogle(frase, 4000);
+  };
+  $("salvarChave").onclick = async () => {
+    const v = $("campoChave").value.trim();
+    if (!v) { avisar("Cole a chave do Fish Audio primeiro."); return; }
+    try {
+      const r = await fetch("/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fishkey: v }) });
+      const d = await r.json();
+      if (!r.ok) { avisar(d.erro || "Não consegui salvar a chave."); return; }
+      $("campoChave").value = ""; avisoVoz(""); await verStatus(); avisar("Chave salva! Toque em Testar voz.");
+    } catch (e) { avisar("Não consegui falar com o Timóteo. O app está aberto?"); }
+  };
+  $("salvarVozId").onclick = async () => {
+    const v = $("campoVozId").value.trim();
+    if (!v) { avisar("Cole o ID da voz primeiro."); return; }
+    try {
+      const r = await fetch("/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ voz_id: v }) });
+      const d = await r.json();
+      if (!r.ok) { avisar(d.erro || "Não consegui salvar o ID."); return; }
+      $("campoVozId").value = ""; avisoVoz(""); await verStatus(); avisar("ID da voz salvo! Toque em Testar voz.");
+    } catch (e) { avisar("Não consegui falar com o Timóteo. O app está aberto?"); }
+  };
+  $("salvarGemini").onclick = async () => {
+    const v = $("campoGemini").value.trim();
+    if (!v) { avisar("Cole a chave do Gemini primeiro."); return; }
+    try {
+      const r = await fetch("/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ geminikey: v }) });
+      const d = await r.json();
+      if (!r.ok) { avisar(d.erro || "Não consegui salvar a chave do Gemini."); return; }
+      $("campoGemini").value = ""; await verStatus(); avisar("Chave do Gemini salva! Atualizando os modelos…");
+    } catch (e) { avisar("Não consegui falar com o Timóteo. O app está aberto?"); }
+  };
+  $("apagarTudo").onclick = () => {
+    if (!confirm("Apagar todas as conversas deste celular?")) return;
+    convs = {}; atualId = null; salvarTudo(); mostrarConversa(); desenharFicha();
+  };
+  $("restaurar").onclick = () => {
+    if (!confirm("Voltar todas as configurações ao padrão? (As conversas ficam.)")) return;
+    cfg = Object.assign({}, PADRAO); salvarCfg(); aplicarAparencia(); aplicarSkin(); desenharConfig();
+  };
+  desenharBrincar();
+
+  /* ---------- conexão com o Timóteo ---------- */
+  async function verStatus() {
+    const b = $("bolinha");
+    try {
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 4000);
+      const r = await fetch("/saude", { cache: "no-store", signal: ctl.signal }); clearTimeout(t);
+      servidor = await r.json(); b.className = servidor.chave ? "on" : "off";
+      if (servidor.voz_fim) $("campoVozId").placeholder = "Voz atual termina em …" + servidor.voz_fim;
+    } catch (e) { servidor = Object.assign(servidor, { ok: false }); b.className = "off"; }
+    if ($("config").classList.contains("on")) { desenharFicha(); desenharStatusVoz(); }
+  }
+
+  /* ---------- memória do Timóteo ---------- */
+  async function listarMemoria(itens) {
+    const el = $("listaMemoria");
+    try {
+      if (!itens) { const r = await fetch("/memoria", { cache: "no-store" }); itens = (await r.json()).itens || []; }
+      el.innerHTML = "";
+      if (!itens.length) { el.innerHTML = '<p class="nota" style="margin:0">Ainda não guardei nada. Conte algo sobre você ou diga “lembre que…”.</p>'; return; }
+      itens.forEach((t, i) => {
+        const l = document.createElement("div"); l.style.cssText = "display:flex;justify-content:space-between;gap:10px;align-items:center;border:2px solid var(--tinta);border-radius:12px;padding:8px 12px;background:var(--papel);font-size:14px;overflow-wrap:anywhere";
+        const n = document.createElement("span"); n.textContent = "🧠 " + t;
+        const b = document.createElement("button"); b.type = "button"; b.textContent = "✕"; b.setAttribute("aria-label", "Esquecer isso");
+        b.style.cssText = "flex:none;border:0;background:none;color:var(--texto);font-size:18px;padding:2px 6px";
+        b.onclick = async () => { try { const r = await fetch("/memoria", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ i: i }) }); listarMemoria((await r.json()).itens); } catch (e) { avisar("Sem conexão com o Timóteo."); } };
+        l.append(n, b); el.appendChild(l);
+      });
+    } catch (e) { /* sem servidor */ }
+  }
+  $("optMemoria").onchange = (e) => { cfg.memoria = e.target.checked; salvarCfg(); };
+  $("memAdd").onclick = async () => {
+    const v = $("memNova").value.trim(); if (!v) return;
+    try {
+      const r = await fetch("/memoria", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fato: v }) });
+      const d = await r.json(); if (!r.ok) avisar(d.erro || "Não consegui guardar."); else $("memNova").value = "";
+      listarMemoria(d.itens);
+    } catch (e) { avisar("Sem conexão com o Timóteo."); }
+  };
+  $("memLimpa").onclick = async () => {
+    if (!confirm("Esquecer tudo o que o Timóteo guardou sobre você?")) return;
+    try { const r = await fetch("/memoria", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tudo: true }) }); listarMemoria((await r.json()).itens); } catch (e) { avisar("Sem conexão com o Timóteo."); }
+  };
+
+  /* ---------- construtor de addon (modo Alto) ---------- */
+  function pedeAddon(t) {
+    const x = limpo(t);
+    if (x.length < 18 || !/\b(add-?ons?|mcaddon|mcpack)\b/.test(x)) return false;
+    if (/\b(o que e|que e um|como funciona|como instal\w+|explic\w+|diferenca|por que|porque|erro|bug|corrig\w+|arrum\w+|ajust\w+|esse arquivo|este arquivo)\b/.test(x)) return false;
+    return /\b(cri\w+|faz\w*|fac\w+|ger\w+|mont\w+|constru\w+|desenvolv\w+|produz\w+|quero|preciso|queria|bora|me d\w+)\b/.test(x);
+  }
+  async function construirAddon(pedido, c, historico) {
+    const card = document.createElement("div"); card.className = "msg ele";
+    card.innerHTML = '<div class="balao addon-card"><div class="tit">🧱 Montando seu addon…</div><div class="barra"><i></i></div><div class="log"></div><button type="button" class="mini">Cancelar</button></div>';
+    chatEl.appendChild(card); rolar();
+    const barra = card.querySelector(".barra i"), log = card.querySelector(".log"), tit = card.querySelector(".tit");
+    let jid = null;
+    card.querySelector(".mini").onclick = () => { tit.textContent = "Cancelando…"; if (jid) fetch("/addon/cancelar/" + jid, { method: "POST" }).catch(() => {}); };
+    setModo("pensando"); anim("assente", 800);
+    const contexto = historico.slice(-6).map((h) => (h.role === "user" ? "Usuário: " : "Timóteo: ") + String(h.content).slice(0, 500)).join("\n");
+    let st = null, n = 0;
+    try {
+      const r = await fetch("/addon/iniciar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pedido: pedido, contexto: contexto }) });
+      const d = await r.json(); if (!r.ok) throw new Error(d.erro || "Não consegui começar.");
+      jid = d.id;
+      let falhas = 0;
+      for (;;) {
+        await new Promise((ok) => setTimeout(ok, 2500));
+        let s;
+        try { const rr = await fetch("/addon/status/" + jid, { cache: "no-store" }); s = await rr.json(); if (!rr.ok) throw new Error(s.erro || "sem status"); falhas = 0; }
+        catch (e) { if (++falhas > 10) throw new Error("Perdi a conexão com o Timóteo. O addon continua sendo feito e aparece em Configurações > Projetos que o Timóteo criou."); continue; }
+        barra.style.width = Math.max(4, Math.round(100 * s.feitos / Math.max(1, s.total))) + "%";
+        tit.textContent = s.nome ? "🧱 Montando: " + s.nome : "🧱 Montando seu addon…";
+        log.innerHTML = ""; (s.log || []).slice(-4).forEach((t) => { const l = document.createElement("div"); l.textContent = t; log.appendChild(l); });
+        if (++n % 4 === 0 && modo === "pensando") anim("assente", 700);
+        if (s.estado === "pronto" || s.estado === "erro") { st = s; break; }
+      }
+    } catch (e) { st = { estado: "erro", erro: e.message || "Algo deu errado." }; }
+    card.remove();
+    if (st.estado === "pronto") {
+      const msgT = { r: "t", t: st.texto, baixar: { u: "/baixar/" + st.arquivo, n: st.arquivo } };
+      c.msgs.push(msgT); salvarTudo(); desenharMsg(msgT); rolar();
+      responder("Pronto! Montei o seu addon. Pode baixar e testar.", { expressao: "feliz", acao: "dancar" }, false);
+    } else {
+      const msgT = { r: "t", t: "Não consegui montar o addon: " + (st.erro || "erro desconhecido"), erro: true };
+      c.msgs.push(msgT); salvarTudo(); desenharMsg(msgT); rolar(); aposAcao(() => setModo("ocioso"));
+    }
+  }
+  async function listarAddons() {
+    const el = $("listaAddons");
+    try {
+      const [ra, rc] = await Promise.all([fetch("/addon/lista", { cache: "no-store" }), fetch("/criados", { cache: "no-store" })]);
+      const d = await ra.json(); let cr = { imagens: [], arquivos: [] };
+      try { cr = await rc.json(); } catch (e) { /* sem lista */ }
+      const itens = [];
+      (d.addons || []).forEach((a) => itens.push({ ico: "📦", nome: a.nome.replace(/\.mcaddon$/, ""), kb: a.kb, u: "/baixar/" + a.nome, dl: a.nome }));
+      (cr.arquivos || []).forEach((a) => itens.push({ ico: "📄", nome: a.n, kb: a.kb, u: a.u, dl: a.n }));
+      (cr.imagens || []).forEach((a) => itens.push({ ico: "🖼️", nome: a.n.replace(/^img_/, "imagem_"), kb: a.kb, u: a.u + "?baixar=1", dl: a.n }));
+      if (!itens.length) return;
+      el.innerHTML = "";
+      itens.forEach((a) => {
+        const l = document.createElement("a"); l.href = a.u; l.setAttribute("download", a.dl);
+        const n = document.createElement("span"); n.textContent = a.ico + " " + a.nome; const k = document.createElement("small"); k.textContent = a.kb + " KB";
+        l.append(n, k); el.appendChild(l);
+      });
+    } catch (e) { /* sem servidor */ }
+  }
+
+  /* ---------- modo chamada: Timóteo flutuando e conversa só por voz ---------- */
+  let chamada = false, mudo = false, escutando = null, falandoCh = false, falhasEscuta = 0;
+  let tReabre = null, tGesto = null, tStatus = null, wake = null, arr = null;
+  const flutua = $("flutua"), palcoFlut = $("flutuaPalco");
+
+  function posicionar(x, y) {
+    const w = flutua.offsetWidth, h = flutua.offsetHeight, m = 8;
+    x = Math.min(Math.max(m, x), Math.max(m, innerWidth - w - m));
+    y = Math.min(Math.max(m, y), Math.max(m, innerHeight - h - m));
+    flutua.style.left = x + "px"; flutua.style.top = y + "px";
+  }
+  function statusCh(t, ativo) { $("chTexto").textContent = t; flutua.classList.toggle("ativo", !!ativo); }
+  function statusAuto() {
+    if (!chamada) return;
+    if (falandoCh) statusCh("Falando… toque para parar", true);
+    else if (ocupado) statusCh("Pensando…", false);
+    else if (mudo) statusCh("Microfone mudo", false);
+    else if (escutando) statusCh("Ouvindo…", true);
+    else statusCh("Só um instante…", false);
+  }
+
+  /* arrastar livremente pela tela */
+  flutua.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    const r = flutua.getBoundingClientRect();
+    arr = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY, moveu: false };
+    try { flutua.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
+  });
+  flutua.addEventListener("pointermove", (e) => {
+    if (!arr || e.pointerId !== arr.id) return;
+    if (!arr.moveu) {
+      if (Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) < 6) return;
+      arr.moveu = true; flutua.classList.add("arrasta");
+      if (modo === "ocioso") mostrar("surpreso");      // levantado no ar
+    }
+    posicionar(e.clientX - arr.dx, e.clientY - arr.dy);
+  });
+  function soltou(e) {
+    if (!arr || e.pointerId !== arr.id) return;
+    const a = arr; arr = null; flutua.classList.remove("arrasta");
+    if (a.moveu) {
+      const r = flutua.getBoundingClientRect(); gravar("tim_pos", { x: Math.round(r.left), y: Math.round(r.top) });
+      if (modo === "ocioso") { clearTimeout(tVolta); emocao("feliz", 1300); anim("pula", 600); }
+    } else if (e.type === "pointerup") {
+      if (falandoCh) pararVoz();                       // toque = interromper a fala
+      else if (modo === "ocioso") roteiro([["piscadinha", 1000, "pula"]]);
+    }
+  }
+  flutua.addEventListener("pointerup", soltou); flutua.addEventListener("pointercancel", soltou);
+  addEventListener("resize", () => { if (chamada) { const r = flutua.getBoundingClientRect(); posicionar(r.left, r.top); } });
+
+  /* ouvir */
+  function pararEscuta() {
+    clearTimeout(tReabre);
+    if (escutando) { const r = escutando; escutando = null; r.onend = r.onerror = r.onresult = null; try { r.abort(); } catch (e) { /* ok */ } }
+  }
+  function retomarEscuta(atraso) {
+    clearTimeout(tReabre);
+    if (!chamada || mudo || escutando || falandoCh || ocupado || document.hidden) return;
+    tReabre = setTimeout(iniciarEscuta, atraso == null ? 350 : atraso);
+  }
+  function iniciarEscuta() {
+    if (!chamada || mudo || escutando || falandoCh || ocupado || document.hidden) return;
+    const r = new SR(); r.lang = "pt-BR"; r.interimResults = true; r.continuous = false;
+    let final = "", parcial = "", erro = "";
+    escutando = r;
+    r.onresult = (ev) => {
+      parcial = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i++) { const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) final += t; else parcial += t; }
+    };
+    r.onerror = (ev) => { erro = (ev && ev.error) || "erro"; };
+    r.onend = () => {
+      if (escutando !== r) return; escutando = null;
+      if (erro === "not-allowed" || erro === "service-not-allowed") { avisar("Preciso da permissão do microfone para a chamada."); encerrarChamada(); return; }
+      const dito = (final || parcial).trim();
+      if (dito) {
+        falhasEscuta = 0; entrada.value = dito; statusCh("Pensando…", false); enviar(); return;
+      }
+      if (erro && erro !== "no-speech" && erro !== "aborted") {
+        if (++falhasEscuta >= 6) { avisar("Não consegui ouvir. O reconhecimento de voz precisa de internet."); encerrarChamada(); return; }
+        retomarEscuta(1000);
+      } else retomarEscuta(200);
+    };
+    try { r.start(); } catch (e) { escutando = null; if (++falhasEscuta >= 6) { encerrarChamada(); return; } retomarEscuta(1000); }
+  }
+
+  /* falar com a voz do Google (speechSynthesis), com expressões */
+  function parFalaCh() {
+    if (triste()) return ["acolhedor", "triste"];
+    const h = ultimoHumor;
+    return ["falando", ["feliz", "amando", "surpreso", "envergonhado", "piscadinha", "curioso", "satisfeito"].includes(h) ? h : "normal"];
+  }
+  function gestosDeFala() {
+    clearInterval(tGesto);
+    tGesto = setInterval(() => {
+      if (falandoCh && modo === "falando") anim(pick(["assente", "balanca", "pula", "assente"]), 700);
+    }, 2600 + Math.random() * 1000);
+  }
+  async function vozChamadaFish(texto, duracao, fim) {
+    const ctl = new AbortController(); const limite = setTimeout(() => ctl.abort(), 45000);
+    try {
+      const limpoTxt = textoParaFalar(texto).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/\s+/g, " ").trim();
+      const r = await fetch("/voz", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
+                                      body: JSON.stringify({ texto: limpoTxt || "Hum.", velocidade: cfg.velocidade }) });
+      if (!r.ok) { let m = ""; try { m = (await r.json()).erro || ""; } catch (e) { /* sem detalhe */ } avisoVoz("Voz do Timóteo: " + (m || ("erro " + r.status))); return false; }
+      if (!chamada || !falandoCh) return true;            // encerrou ou tocou para parar enquanto carregava
+      const url = URL.createObjectURL(await r.blob());
+      const au = new Audio(url); audioAtual = au;
+      au.cancelar = () => { URL.revokeObjectURL(url); if (audioAtual === au) audioAtual = null; fim(); };
+      au.onended = au.onerror = au.cancelar;
+      await au.play();
+      falar(180000, null, parFalaCh()); gestosDeFala();
+      avisoVoz("Voz do Timóteo funcionando ✓");
+      return true;
+    } catch (e) {
+      avisoVoz("Não consegui tocar a voz do Timóteo (" + (e && e.name ? e.name : "erro") + ").");
+      return false;
+    } finally { clearTimeout(limite); }
+  }
+  function vozChamada(texto, duracao) {
+    if (!chamada) return;
+    pararEscuta(); falandoCh = true;
+    const fim = () => { if (!falandoCh) return; falandoCh = false; clearInterval(tGesto); terminarFala(); retomarEscuta(500); };
+    if (!cfg.voz) { falar(duracao, fim); return; }
+    if (cfg.vozTipo !== "google") {
+      if (!servidor.fish) { avisoVoz(SEM_CHAVE); avisar("Falta a chave do Fish Audio. Veja em Configurações > Voz."); if (!cfg.fallback) { falar(duracao, fim); return; } }
+      else {
+        statusCh("Preparando a voz…", false);
+        vozChamadaFish(texto, duracao, fim).then((ok) => {
+          if (ok || !chamada || !falandoCh) return;
+          avisar("A voz do Timóteo falhou. Veja o motivo em Configurações.");
+          if (cfg.fallback) vozChamadaGoogle(texto, duracao, fim); else falar(duracao, fim);
+        });
+        return;
+      }
+    }
+    vozChamadaGoogle(texto, duracao, fim);
+  }
+  function vozChamadaGoogle(texto, duracao, fim) {
+    if (!("speechSynthesis" in window)) { falar(duracao, fim); return; }
+    try {
+      speechSynthesis.cancel();
+      const limpoTxt = textoParaFalar(texto).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/\s+/g, " ").trim();
+      const u = new SpeechSynthesisUtterance(limpoTxt.slice(0, 900) || "Hum.");
+      u.lang = "pt-BR"; u.rate = cfg.velocidade;
+      let comecou = false;
+      u.onstart = () => { comecou = true; falar(120000, null, parFalaCh()); gestosDeFala(); };
+      u.onend = u.onerror = fim;
+      speechSynthesis.speak(u);
+      setTimeout(() => {
+        if (comecou || !falandoCh) return;
+        u.onend = u.onerror = null; try { speechSynthesis.cancel(); } catch (e) { /* ok */ }
+        falar(duracao, fim);
+      }, 2500);
+    } catch (e) { falar(duracao, fim); }
+  }
+
+  /* começar e encerrar */
+  async function segurarTela() { try { if (navigator.wakeLock) wake = await navigator.wakeLock.request("screen"); } catch (e) { /* ok */ } }
+  function soltarTela() { try { if (wake) wake.release(); } catch (e) { /* ok */ } wake = null; }
+  function iniciarChamada() {
+    if (chamada) return;
+    if (!SR) { avisar("Este aparelho não tem reconhecimento de voz."); return; }
+    chamada = true; mudo = false; falhasEscuta = 0; falandoCh = true;
+    pararVoz(); abrirMenu(false); abrirConfig(false);
+    $("chMudo").classList.remove("mudo"); $("chMudo").textContent = "🎤";
+    flutua.classList.add("on"); palcoFlut.appendChild($("corpo")); $("palco").classList.add("vazio");
+    const p = ler("tim_pos", null);
+    posicionar(p ? p.x : innerWidth - flutua.offsetWidth - 14, p ? p.y : 78);
+    $("btnChamada").classList.add("on"); $("btnChamada").setAttribute("aria-pressed", "true");
+    segurarTela(); statusCh("Ligando…", false);
+    clearInterval(tStatus); tStatus = setInterval(statusAuto, 350);
+    cutucar();
+    const ola = pick(["Oi! Estou ouvindo você.", "Oi! Pode falar, estou aqui.", "Alô! Que bom ouvir você."]);
+    acenar(); aposAcao(() => vozChamada(ola, 2200));
+  }
+  function encerrarChamada() {
+    if (!chamada) return;
+    chamada = false; falandoCh = false; filaAcao = null;
+    clearInterval(tStatus); clearInterval(tGesto); pararEscuta(); pararVoz(); soltarTela();
+    flutua.classList.remove("on", "ativo", "arrasta"); arr = null;
+    $("palco").appendChild($("corpo")); $("palco").classList.remove("vazio");
+    $("btnChamada").classList.remove("on"); $("btnChamada").setAttribute("aria-pressed", "false");
+    limparAcao(); pararFala(); modo = "ocioso"; mostrar(base());
+    avisar("Chamada encerrada"); acenar(); cutucar();
+  }
+  $("btnChamada").onclick = () => { if (chamada) encerrarChamada(); else iniciarChamada(); };
+  $("chFim").onclick = encerrarChamada;
+  $("chMudo").onclick = () => {
+    mudo = !mudo;
+    $("chMudo").classList.toggle("mudo", mudo); $("chMudo").textContent = mudo ? "🔇" : "🎤";
+    $("chMudo").setAttribute("aria-label", mudo ? "Ativar microfone" : "Silenciar microfone");
+    if (mudo) pararEscuta(); else retomarEscuta(100);
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (!chamada) return;
+    if (document.hidden) pararEscuta(); else { segurarTela(); retomarEscuta(400); }
+  });
+
+  /* ---------- início ---------- */
+  aplicarSkin(); agendarPisca(); agendarOlhar(); agendarPerna(); agendarSorriso(); cutucar();
+  mostrarConversa(); verStatus(); setInterval(verStatus, 10000);
+  let jaOla = false; try { jaOla = !!sessionStorage.getItem("tim_ola"); sessionStorage.setItem("tim_ola", "1"); } catch (e) { /* ok */ }
+  if (!jaOla) setTimeout(() => { if (modo === "ocioso") acenar(); }, 900);
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>

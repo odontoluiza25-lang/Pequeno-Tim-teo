@@ -1,0 +1,14 @@
+# Nunca suba chaves nem dados pessoais para o GitHub
+assistente/gemini_key.txt
+assistente/fishkey.txt
+assistente/chave.txt
+assistente/memoria.json
+assistente/imagens/
+assistente/arquivos/
+assistente/addons/
+android/app/src/main/python/
+android/build/
+android/app/build/
+android/.gradle/
+**/__pycache__/
+*.apk
